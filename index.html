@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#061012">
+    <meta name="description" content="A seven-day F1 birthday countdown for Joseph Chong Sze Voon.">
+    <link rel="icon" href="data:,">
+    <title>JOSEPH / THE BIRTHDAY GRAND PRIX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="page-glow" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Joseph's birthday grand prix home">
+        <span class="brand-mark">J<span>+</span></span>
+        <span>JOSEPH CHONG SZE VOON <i>/</i> BIRTHDAY GP</span>
+      </a>
+      <div class="topbar-meta"><span class="live-dot"></span> PRIVATE LOVE / PUBLIC LINK <span class="year-label"></span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span>SEASON 01</span><span class="eyebrow-line"></span><span>THE HOME GRAND PRIX</span></div>
+          <p class="hero-kicker">FOR MY <span>FAVOURITE</span> DRIVER</p>
+          <h1>HAPPY<br><em>BIRTHDAY,</em><br>佐夫<span class="title-period">.</span></h1>
+          <p class="hero-subtitle">Seven days. Eleven cars. One very loved boy.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#race-week">ENTER RACE WEEK <span>↘</span></a>
+            <span class="small-note">01 — 07 JAN / ONE DAY AT A TIME</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Stylized Formula racing car illustration">
+          <div class="hero-art-grid"></div>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-number">07</div>
+          <svg class="race-car" viewBox="0 0 760 300" role="img" aria-label="A red and teal open-wheel race car">
+            <defs>
+              <linearGradient id="carPaint" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#f8f6ec"/>
+                <stop offset=".52" stop-color="#b6ddd6"/>
+                <stop offset="1" stop-color="#48d7c1"/>
+              </linearGradient>
+              <linearGradient id="wingPaint" x1="0" x2="1">
+                <stop stop-color="#e9434b"/><stop offset="1" stop-color="#a91625"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="386" cy="254" rx="300" ry="15" fill="#30d8bd" opacity=".15"/>
+            <g fill="#080d10" stroke="#667477" stroke-width="5">
+              <path d="M142 166h95l-9 63h-72z"/><path d="M520 158h103l17 72H531z"/>
+              <path d="M72 198h81v42H68z"/><path d="M615 191h91v47h-91z"/>
+            </g>
+            <g fill="#11191c" stroke="#d7e5df" stroke-width="4">
+              <circle cx="185" cy="222" r="44"/><circle cx="570" cy="222" r="44"/>
+              <circle cx="185" cy="222" r="25" fill="#293437"/><circle cx="570" cy="222" r="25" fill="#293437"/>
+            </g>
+            <g fill="#b9d1cc">
+              <circle cx="185" cy="222" r="7"/><circle cx="570" cy="222" r="7"/>
+              <path d="M177 222h16M185 214v16M562 222h16M570 214v16" stroke="#50dbc2" stroke-width="3"/>
+            </g>
+            <path d="M98 187h112l41-24 65-10 48-38h55l27 34 85 12 32 26-15 17-97-2-34-22H305l-55 22H98z" fill="url(#carPaint)" stroke="#d4e5e0" stroke-width="4" stroke-linejoin="round"/>
+            <path d="m329 153 38-37h43l17 35-27 21h-63z" fill="#10191c" stroke="#91aaa7" stroke-width="4"/>
+            <path d="m355 118 16-28 37-3 15 16-13 27h-43z" fill="#081012" stroke="#56d8c2" stroke-width="4"/>
+            <path d="M326 157h114l18 13H306z" fill="#df3441"/>
+            <path d="m278 158 57-3-31 16h-57zM431 154h70l27 13h-74z" fill="url(#wingPaint)"/>
+            <path d="M80 184h132l-12 11H79zM614 180h92v12h-99z" fill="url(#wingPaint)" stroke="#ea5960" stroke-width="3"/>
+            <path d="m239 174 38-17 36 4-28 16zM477 173l35-13 27 9-22 11z" fill="#e5eee7"/>
+            <path d="M386 119v-18" stroke="#49d8c1" stroke-width="5"/>
+          </svg>
+          <div class="art-caption"><span>SCUDERIA JOSEPH</span><span>FULL HEART / FULL THROTTLE</span></div>
+          <div class="checkered-flag" aria-hidden="true"></div>
+        </div>
+        <div class="countdown-strip">
+          <div class="countdown-label"><span class="live-dot"></span><span id="countdown-label">LIGHTS OUT IN</span></div>
+          <div class="countdown-units" id="countdown" aria-live="polite">
+            <div><strong>--</strong><span>DAYS</span></div><b>:</b><div><strong>--</strong><span>HOURS</span></div><b>:</b><div><strong>--</strong><span>MIN</span></div><b>:</b><div><strong>--</strong><span>SEC</span></div>
+          </div>
+          <div class="birthday-date"><strong>07</strong><span>JAN<br>HIS DAY</span></div>
+        </div>
+      </section>
+
+      <section class="race-week section-wrap" id="race-week">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span>THE COUNTDOWN</span><span class="eyebrow-line"></span><span>01 — 07</span></p><h2>RACE <em>WEEK</em></h2></div>
+          <p class="section-intro">Every day has a little something from me.<br>Make a heart with both hands to check in. <span>♥</span></p>
+        </div>
+        <div class="week-board">
+          <div class="week-board-top"><span>JOSEPH'S LOVE GRAND PRIX</span><span>JANUARY / 7 STAGES</span></div>
+          <div class="day-grid" id="day-grid" aria-label="Seven birthday countdown days"></div>
+          <div class="week-board-bottom"><span>YOUR PIT LANE IS OPEN, 宝贝</span><span><i class="live-dot"></i> ONE STAGE PER DAY</span></div>
+        </div>
+      </section>
+
+      <section class="reveal-section section-wrap" id="daily-reveal" hidden>
+        <div class="section-heading reveal-heading">
+          <div><p class="eyebrow"><span id="reveal-eyebrow">STAGE 01</span><span class="eyebrow-line"></span><span>YOUR DAILY PIT STOP</span></p><h2 id="reveal-title">TODAY'S <em>GIFT</em></h2></div>
+          <button class="text-button" id="close-reveal" type="button">CLOSE <span>×</span></button>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-copy">
+            <p class="quote-mark">“</p>
+            <blockquote id="daily-quote">Your quote will appear here.</blockquote>
+            <div class="letter-rule"><span>LETTER FROM YOUR GIRLFRIEND</span><span>♥</span></div>
+            <p class="letter-copy" id="daily-letter">Your letter will appear here.</p>
+            <div class="car-unlock" id="car-unlock"></div>
+          </div>
+          <div class="checkin-panel" id="checkin-panel"></div>
+        </div>
+      </section>
+
+      <section class="garage-section section-wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span>THE COLLECTION</span><span class="eyebrow-line"></span><span>11 TEAMMATES</span></p><h2>THE <em>GARAGE</em></h2></div>
+          <p class="section-intro"><span id="garage-progress">00 / 11</span> cars unlocked<br>Every stage gets you closer to the grid.</p>
+        </div>
+        <div class="garage-grid" id="garage-grid"></div>
+      </section>
+
+      <section class="final-note section-wrap">
+        <div class="final-note-label">TO MY <span>BOYFRIEND</span></div>
+        <p>To my 佐夫, 宝贝, 保镖, 老板 —<br><em>my favourite person in every universe.</em></p>
+        <div class="signature">LOVE, ALWAYS <span>♥</span></div>
+      </section>
+    </main>
+    <footer><span>MADE WITH LOVE & A LITTLE RACE FUEL</span><span>JOSEPH'S BIRTHDAY GP <i>·</i> <a href="admin.html">TEAM RADIO</a></span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

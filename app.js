@@ -1,0 +1,443 @@
+const TEAM_NAMES = [
+  "Mercedes", "Ferrari", "Haas", "McLaren", "Red Bull", "Racing Bulls",
+  "Alpine", "Audi", "Aston Martin", "Williams", "Cadillac"
+];
+const TEAM_COLORS = [
+  "#51d8c6", "#e33145", "#dce2e0", "#ff8e25", "#3f75ee", "#b8dc3c",
+  "#317be8", "#ec3c3b", "#9acdb0", "#2c70ec", "#b3b8c2"
+];
+const RACE_YEAR = 2027;
+const STORAGE_KEY = "joseph-birthday-gp-progress-v1";
+const EMPTY_CONTENT = {
+  days: Array.from({ length: 7 }, () => ({ quote: "", letter: "" })),
+  questions: Array.from({ length: 3 }, () => ({ question: "", answers: [] }))
+};
+let content = structuredClone(EMPTY_CONTENT);
+let supabase = null;
+let selectedDay = null;
+let toastTimer;
+let activeCameraCleanup = null;
+
+const $ = (selector) => document.querySelector(selector);
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function currentProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const year = String(RACE_YEAR);
+    if (raw.year !== year) return { year, checkedIn: [], answers: [] };
+    return {
+      year,
+      checkedIn: Array.isArray(raw.checkedIn) ? raw.checkedIn.filter(Number.isInteger) : [],
+      answers: Array.isArray(raw.answers) ? raw.answers.filter((answer) => answer === true) : []
+    };
+  } catch (error) {
+    console.error("Could not read saved race-week progress.", error);
+    return { year: String(RACE_YEAR), checkedIn: [], answers: [] };
+  }
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (error) {
+    console.error("Could not save race-week progress.", error);
+    showToast("Progress could not be saved on this device. Check browser storage settings.");
+  }
+}
+
+async function loadCloudContent() {
+  const config = window.APP_CONFIG || {};
+  if (!config.supabaseUrl || !config.supabaseAnonKey) return;
+  try {
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+    supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
+    const [daysResult, questionsResult] = await Promise.all([
+      supabase.from("day_content").select("day_number,quote,letter"),
+      supabase.from("birthday_questions").select("question_number,prompt")
+    ]);
+    if (daysResult.error) throw daysResult.error;
+    if (questionsResult.error) throw questionsResult.error;
+    content = structuredClone(EMPTY_CONTENT);
+    for (const row of daysResult.data) {
+      content.days[row.day_number - 1] = { quote: row.quote || "", letter: row.letter || "" };
+    }
+    for (const row of questionsResult.data) {
+      content.questions[row.question_number - 1] = { question: row.prompt || "", answers: [] };
+    }
+    renderDays();
+    renderGarage();
+    if (selectedDay) renderReveal(selectedDay);
+  } catch (error) {
+    console.error("Could not load the published birthday content.", error);
+    showToast("Could not load the latest love notes. Please refresh in a moment.");
+  }
+}
+
+function kualaLumpurDateParts() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kuala_Lumpur",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(new Date());
+  return Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, Number(part.value)]));
+}
+
+function availableDays() {
+  const { year, month, day } = kualaLumpurDateParts();
+  if (year < RACE_YEAR || (year === RACE_YEAR && month === 12)) return 0;
+  if (year === RACE_YEAR && month === 1) return Math.min(day, 7);
+  return 7;
+}
+
+function carsEarned(progress = currentProgress()) {
+  let cars = 0;
+  for (let day = 1; day <= 6; day++) {
+    if (progress.checkedIn.includes(day)) cars += day === 5 || day === 6 ? 2 : 1;
+  }
+  return Math.min(11, cars + progress.answers.filter(Boolean).length);
+}
+
+function carsEarnedThroughDay(day, progress) {
+  let cars = 0;
+  for (let stage = 1; stage <= Math.min(day, 6); stage++) {
+    if (progress.checkedIn.includes(stage)) cars += stage === 5 || stage === 6 ? 2 : 1;
+  }
+  if (day >= 7) cars += progress.answers.filter(Boolean).length;
+  return cars;
+}
+
+function renderDays() {
+  const available = availableDays();
+  const progress = currentProgress();
+  const grid = $("#day-grid");
+  grid.innerHTML = "";
+  for (let day = 1; day <= 7; day++) {
+    const open = day <= available;
+    const complete = day <= 6 ? progress.checkedIn.includes(day) : progress.answers.filter(Boolean).length === 3;
+    const cars = day === 7 ? 3 : day === 5 || day === 6 ? 2 : 1;
+    const button = document.createElement("button");
+    button.className = `day-card${open ? "" : " is-locked"}${day === available && available < 8 ? " is-today" : ""}${complete ? " is-done" : ""}${day === 7 ? " is-final" : ""}`;
+    button.type = "button";
+    button.disabled = !open;
+    button.setAttribute("aria-label", `Day ${day}${open ? "" : ", locked until January " + day}`);
+    button.innerHTML = `
+      <span class="day-topline"><span>STAGE ${String(day).padStart(2, "0")}</span><span>${day === 7 ? "FINAL" : "JAN"}</span></span>
+      <span class="day-date">${String(day).padStart(2, "0")}</span>
+      <span class="day-month">JANUARY / JOSEPH'S BIRTHDAY WEEK</span>
+      <span class="day-status ${open ? "" : "locked"}"><span class="status-icon">${complete ? "✓" : open ? "↗" : "⌑"}</span>${complete ? "COMPLETED" : open ? "OPEN PIT LANE" : `LOCKED / JAN ${String(day).padStart(2, "0")}`}</span>
+      <span class="day-car-count">${day === 7 ? "3 QUIZ CARS" : `${cars} ${cars === 1 ? "CAR" : "CARS"} TO WIN`}</span>`;
+    if (open) button.addEventListener("click", () => openDay(day));
+    grid.append(button);
+  }
+}
+
+function renderGarage() {
+  const progress = currentProgress();
+  const unlocked = carsEarned(progress);
+  $("#garage-progress").textContent = `${String(unlocked).padStart(2, "0")} / 11`;
+  const garage = $("#garage-grid");
+  garage.innerHTML = "";
+  TEAM_NAMES.forEach((name, index) => {
+    const isUnlocked = index < unlocked;
+    const item = document.createElement("article");
+    item.className = `team-card${isUnlocked ? "" : " locked"}`;
+    item.style.setProperty("--team-color", TEAM_COLORS[index]);
+    item.innerHTML = `
+      <span class="team-number">CAR ${String(index + 1).padStart(2, "0")} / ${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
+      <span class="team-car" aria-hidden="true"><i class="mini-car-body"></i><i class="mini-car-wing"></i><i class="mini-wheel rear"></i><i class="mini-wheel front"></i></span>
+      <span class="team-name">${name}<span class="team-state">${isUnlocked ? "✓" : "—"}</span></span>`;
+    garage.append(item);
+  });
+}
+
+function openDay(day) {
+  selectedDay = day;
+  $("#daily-reveal").hidden = false;
+  $("#reveal-eyebrow").textContent = `STAGE ${String(day).padStart(2, "0")}`;
+  $("#reveal-title").innerHTML = day === 7 ? `THE FINAL <em>LAP</em>` : `TODAY'S <em>GIFT</em>`;
+  renderReveal(day);
+  $("#daily-reveal").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderReveal(day) {
+  const progress = currentProgress();
+  const checkedIn = progress.checkedIn.includes(day);
+  const data = content.days[day - 1] || { quote: "", letter: "" };
+  const quote = $("#daily-quote");
+  const letter = $("#daily-letter");
+  const unlock = $("#car-unlock");
+  if (checkedIn) {
+    quote.textContent = data.quote || "A little quote from your favourite person will be here soon.";
+    letter.textContent = data.letter || "Your letter for today will appear here soon.";
+    quote.closest(".reveal-copy").classList.remove("awaiting-checkin");
+    const count = carsEarnedThroughDay(day, progress) - carsEarnedThroughDay(day - 1, progress);
+    unlock.innerHTML = count > 0 ? `<span class="unlocked-tag">PIT STOP COMPLETE <strong>+${count} ${count === 1 ? "CAR" : "CARS"}</strong></span>` : "";
+    renderCheckin(day, true);
+  } else {
+    quote.textContent = "Your little surprise is waiting at the finish line.";
+    letter.textContent = "Make a heart with both hands to open today's pit stop.";
+    unlock.innerHTML = "";
+    quote.closest(".reveal-copy").classList.add("awaiting-checkin");
+    renderCheckin(day, false);
+  }
+}
+
+function renderCheckin(day, checkedIn) {
+  const panel = $("#checkin-panel");
+  if (!checkedIn) {
+    panel.innerHTML = `
+      <span class="checkin-title">YOUR PIT CREW IS READY</span>
+      <h3>Show me a<br>two-hand heart.</h3>
+      <p>Allow camera access only if you want to check in with the gesture. The camera feed is processed on this device and is not recorded or uploaded.</p>
+      <button class="camera-button" type="button" id="start-camera">♡ &nbsp; START CAMERA CHECK-IN</button>
+      <button class="fallback-button" type="button" id="tap-checkin">USE TAP INSTEAD</button>
+      <div id="camera-slot"></div>`;
+    $("#start-camera").addEventListener("click", () => startCameraCheckin(day));
+    $("#tap-checkin").addEventListener("click", () => completeCheckin(day));
+    return;
+  }
+  if (day < 7) {
+    panel.innerHTML = `
+      <span class="checkin-title">STAGE ${String(day).padStart(2, "0")} / COMPLETE</span>
+      <h3>You're racing<br>with my heart.</h3>
+      <p>Your surprise is unlocked. Come back tomorrow for the next stop, 宝贝.</p>
+      <span class="unlocked-tag">GARAGE STATUS <strong>${String(carsEarned(currentProgress())).padStart(2, "0")} / 11 CARS</strong></span>`;
+    return;
+  }
+  renderFinalQuiz(panel);
+}
+
+function renderFinalQuiz(panel) {
+  const progress = currentProgress();
+  const completed = progress.answers.filter(Boolean).length;
+  if (completed === 3) {
+    panel.innerHTML = `
+      <span class="checkin-title">PIT WALL / CHAMPIONSHIP SECURED</span>
+      <h3>Happy birthday,<br>my love.</h3>
+      <p>You answered all three. Every car is yours. I love doing life with you, 老板.</p>
+      <span class="unlocked-tag">FULL GRID COMPLETE <strong>11 / 11</strong></span>`;
+    return;
+  }
+  const index = progress.answers.findIndex((answer) => !answer);
+  const item = content.questions[index] || { question: "", answers: [] };
+  panel.innerHTML = `
+    <span class="checkin-title">FINAL LAP / QUESTION ${index + 1} OF 3</span>
+    <h3>One last<br>challenge.</h3>
+    <div class="question-block">
+      <label for="final-answer">YOUR QUESTION</label>
+      <p>${escapeHtml(item.question || "Your question will appear here when it is published.")}</p>
+      <input id="final-answer" type="text" autocomplete="off" placeholder="Type your answer…">
+    </div>
+    <button class="answer-button" id="submit-answer" type="button">LOCK IN ANSWER &nbsp; ↗</button>
+    <div class="camera-status" id="answer-status" role="status"></div>
+    <p class="admin-help">${completed} of 3 answers correct · ${11 - carsEarned(progress)} cars left to unlock</p>`;
+  $("#submit-answer").addEventListener("click", () => submitFinalAnswer(index));
+  $("#final-answer").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") submitFinalAnswer(index);
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function submitFinalAnswer(index) {
+  const answer = $("#final-answer").value;
+  if (!content.questions[index]?.question) {
+    showToast("The final-day questions aren't published yet. Check back soon.");
+    return;
+  }
+  if (!answer.trim()) {
+    $("#answer-status").textContent = "Not quite. Try again, my love.";
+    return;
+  }
+  if (!supabase) {
+    showToast("The final quiz is available after the website's cloud setup is complete.");
+    return;
+  }
+  try {
+    const { data, error } = await supabase.rpc("check_birthday_answer", {
+      question_no_input: index + 1,
+      submitted_answer: answer
+    });
+    if (error) throw error;
+    if (data !== true) {
+      $("#answer-status").textContent = "Not quite. Try again, my love.";
+      return;
+    }
+  } catch (error) {
+    console.error("Could not check the final quiz answer.", error);
+    $("#answer-status").textContent = "I couldn't check that answer right now. Please try again.";
+    return;
+  }
+  const progress = currentProgress();
+  progress.answers[index] = true;
+  saveProgress(progress);
+  renderGarage();
+  renderDays();
+  if (selectedDay) renderReveal(selectedDay);
+  showToast(`Correct! Car ${String(carsEarned(progress)).padStart(2, "0")} is yours.`);
+}
+
+function completeCheckin(day) {
+  activeCameraCleanup?.();
+  const progress = currentProgress();
+  if (!progress.checkedIn.includes(day)) progress.checkedIn.push(day);
+  saveProgress(progress);
+  renderDays();
+  renderGarage();
+  renderReveal(day);
+  showToast(day === 7 ? "Final pit stop open. Take on the three questions!" : "Pit stop complete. Your car is unlocked!");
+}
+
+async function startCameraCheckin(day) {
+  const slot = $("#camera-slot");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    slot.innerHTML = `<p class="camera-status">Camera access isn't available in this browser. Use the tap alternative instead.</p>`;
+    return;
+  }
+  slot.innerHTML = `<div class="camera-area"><video autoplay muted playsinline></video><span class="camera-guide"></span></div><div class="camera-status" id="camera-status">Requesting camera permission…</div>`;
+  $("#start-camera").disabled = true;
+  const video = slot.querySelector("video");
+  const status = $("#camera-status");
+  let stream;
+  let landmarker;
+  let frameId;
+  let consecutiveMatches = 0;
+  let stopped = false;
+  const cleanup = () => {
+    if (stopped) return;
+    stopped = true;
+    if (frameId) cancelAnimationFrame(frameId);
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    landmarker?.close();
+    if (activeCameraCleanup === cleanup) activeCameraCleanup = null;
+  };
+  activeCameraCleanup = cleanup;
+  slot.dataset.cleanup = "active";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    if (stopped) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    video.srcObject = stream;
+    await video.play();
+    status.textContent = "Loading hand tracking…";
+    const { HandLandmarker, FilesetResolver } = await import("https://esm.sh/@mediapipe/tasks-vision@0.10.14");
+    if (stopped) return;
+    const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker = await HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
+      runningMode: "VIDEO",
+      numHands: 2,
+      minHandDetectionConfidence: .55,
+      minHandPresenceConfidence: .55,
+      minTrackingConfidence: .5
+    });
+    if (stopped) {
+      cleanup();
+      return;
+    }
+    status.textContent = "Make a heart shape with both hands in the frame.";
+    const detect = () => {
+      if (stopped || video.readyState < 2) {
+        if (!stopped) frameId = requestAnimationFrame(detect);
+        return;
+      }
+      const result = landmarker.detectForVideo(video, performance.now());
+      if (isTwoHandHeart(result.landmarks || [])) {
+        consecutiveMatches += 1;
+        status.textContent = consecutiveMatches > 6 ? "Heart detected — great job!" : "Hold that heart…";
+        if (consecutiveMatches > 14) {
+          cleanup();
+          completeCheckin(day);
+          return;
+        }
+      } else {
+        consecutiveMatches = 0;
+        status.textContent = (result.landmarks || []).length === 2 ? "Bring your fingertips together to make a heart." : "Show both hands in the frame.";
+      }
+      frameId = requestAnimationFrame(detect);
+    };
+    detect();
+  } catch (error) {
+    cleanup();
+    console.error("Camera gesture check-in could not start.", error);
+    const message = error.name === "NotAllowedError" ? "Camera permission was denied. You can use the tap alternative instead." : "Gesture check-in couldn't start. You can use the tap alternative instead.";
+    slot.innerHTML = `<p class="camera-status">${message}</p>`;
+  }
+}
+
+function isTwoHandHeart(hands) {
+  if (hands.length !== 2) return false;
+  const [first, second] = hands;
+  if (!first?.[8] || !second?.[8] || !first?.[4] || !second?.[4]) return false;
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const indexTipsNear = distance(first[8], second[8]) < .2;
+  const thumbTipsNear = distance(first[4], second[4]) < .23;
+  const fingersAboveThumbs = (first[8].y + second[8].y) / 2 < (first[4].y + second[4].y) / 2 + .08;
+  const handsMakeWideTop = Math.abs(first[8].x - second[8].x) > .035;
+  return indexTipsNear && thumbTipsNear && fingersAboveThumbs && handsMakeWideTop;
+}
+
+function nextBirthday() {
+  const { year } = kualaLumpurDateParts();
+  let targetYear = Math.max(year, RACE_YEAR);
+  let time = Date.UTC(targetYear, 0, 6, 16, 0, 0);
+  if (Date.now() >= time) {
+    targetYear += 1;
+    time = Date.UTC(targetYear, 0, 6, 16, 0, 0);
+  }
+  return { year: targetYear, time };
+}
+
+function updateCountdown() {
+  const now = Date.now();
+  const target = nextBirthday();
+  const remaining = Math.max(0, target.time - now);
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  const values = [days, hours, minutes, seconds];
+  $("#countdown").querySelectorAll("strong").forEach((element, index) => {
+    element.textContent = String(values[index]).padStart(2, "0");
+  });
+  $("#countdown-label").textContent = days === 0 && hours === 0 && minutes === 0 && seconds === 0 ? "HAPPY BIRTHDAY, LIGHTS OUT!" : "LIGHTS OUT IN";
+  $(".year-label").textContent = target.year;
+}
+
+$("#close-reveal").addEventListener("click", () => {
+  activeCameraCleanup?.();
+  $("#daily-reveal").hidden = true;
+  selectedDay = null;
+  $("#race-week").scrollIntoView({ behavior: "smooth" });
+});
+window.addEventListener("pagehide", () => activeCameraCleanup?.());
+
+document.querySelectorAll(".year-label").forEach((label) => { label.textContent = String(nextBirthday().year); });
+updateCountdown();
+renderDays();
+renderGarage();
+loadCloudContent();
+setInterval(updateCountdown, 1000);
+setInterval(() => {
+  const date = new Date().toDateString();
+  if (date !== window.lastRenderedDate) {
+    window.lastRenderedDate = date;
+    renderDays();
+  }
+}, 60000);
+window.lastRenderedDate = new Date().toDateString();

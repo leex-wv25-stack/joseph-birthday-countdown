@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#061012">
+    <link rel="icon" href="data:,">
+    <title>TEAM RADIO / JOSEPH'S BIRTHDAY GP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script type="module" src="admin.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">J<span>+</span></span><span>JOSEPH CHONG SZE VOON <i>/</i> TEAM RADIO</span></a>
+      <a class="topbar-meta" href="index.html">BACK TO THE GRID ↗</a>
+    </header>
+    <main class="admin-main">
+      <section class="admin-hero">
+        <p class="eyebrow"><span>PRIVATE PIT WALL</span><span class="eyebrow-line"></span><span>ADMIN ONLY</span></p>
+        <h1>TEAM <em>RADIO.</em></h1>
+        <p>Write the quote, letter and final quiz answers here. Save updates to the live site whenever you're ready.</p>
+      </section>
+      <section class="admin-card" id="login-card">
+        <h2>OWNER <span>ACCESS</span></h2>
+        <form id="login-form" class="admin-form-grid">
+          <div class="admin-field"><label for="email">YOUR EMAIL</label><input id="email" type="email" autocomplete="username" required></div>
+          <div class="admin-field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
+          <div class="admin-field full admin-actions">
+            <button class="camera-button" type="submit">SIGN IN TO EDIT</button>
+            <span class="admin-message" id="login-message" role="status"></span>
+          </div>
+        </form>
+        <p class="admin-help">This editor is private. Joseph can view the countdown link but cannot sign in here.</p>
+      </section>
+      <section class="admin-card" id="editor-card" hidden>
+        <div class="admin-actions" style="justify-content:space-between">
+          <h2>THE LOVE <span>NOTES</span></h2>
+          <button class="secondary-button" id="signout-button" type="button">SIGN OUT</button>
+        </div>
+        <p class="admin-help">You can write all seven now or add each day when you're ready. Future notes stay hidden until their date. Click publish to update the shared site link.</p>
+        <div id="day-editor"></div>
+        <h2 style="margin-top:30px">THE FINAL <span>QUESTIONS</span></h2>
+        <p class="admin-help">Accepted answers are private. Separate alternative answers with commas.</p>
+        <div id="question-editor"></div>
+        <div class="admin-actions" style="margin-top:20px">
+          <button class="camera-button" id="publish-button" type="button">SAVE & PUBLISH UPDATES</button>
+          <span class="admin-message" id="publish-message" role="status"></span>
+        </div>
+      </section>
+    </main>
+    <footer><span>PRIVATE PIT WALL / OWNER ACCESS</span><span><a href="index.html">RETURN TO JOSEPH'S GP ↗</a></span></footer>
+  </body>
+</html>
