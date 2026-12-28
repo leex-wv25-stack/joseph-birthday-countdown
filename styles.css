@@ -175,6 +175,57 @@ footer a { color: var(--teal); }
 .admin-day h3, .admin-question h3 { margin: 0 0 13px; color: var(--teal); font: 700 21px var(--display); }
 .team-colors { display: flex; gap: 6px; align-items: center; color: #80928f; font: 8px var(--mono); }
 .team-colors i { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
+.celebration-section { padding-top: 110px; }
+.celebration-card { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; min-height: 490px; overflow: hidden; border: 1px solid rgba(77, 224, 197, .35); background: radial-gradient(ellipse at 74% 44%, rgba(77, 224, 197, .14), transparent 34rem), linear-gradient(135deg, #121b1e, #080f11 70%); }
+.celebration-heading { position: relative; z-index: 1; align-self: center; padding: 45px; }
+.celebration-heading h2 { margin: 20px 0 15px; font: 900 clamp(55px, 7vw, 88px)/.8 var(--display); letter-spacing: -.02em; }
+.celebration-copy { max-width: 330px; margin-bottom: 25px; color: #a4b3b0; font-size: 12px; line-height: 1.8; }
+.music-status { min-height: 16px; margin: 10px 0 0; color: #829694; font: 8px var(--mono); }
+.birthday-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 420px; padding: 40px 24px; }
+.cake-art { position: relative; width: min(45%, 280px); height: 250px; margin-top: 90px; filter: drop-shadow(0 20px 18px #0008); }
+.cake-top { position: absolute; z-index: 2; left: 10%; right: 10%; bottom: 45%; height: 33px; border: 2px solid #ffc8a7; border-radius: 50%; background: #ffe0ba; }
+.cake-layer { position: absolute; left: 12%; right: 12%; height: 63px; border: 2px solid #f4a78c; background: repeating-linear-gradient(90deg, #d95c63 0 18px, #e87673 18px 36px); }
+.layer-one { bottom: 23%; border-radius: 8px 8px 20px 20px; }
+.layer-two { left: 20%; right: 20%; bottom: 45%; height: 47px; border-radius: 16px 16px 8px 8px; background: #f3a5a0; border-color: #ffc8a7; }
+.cake-plate { position: absolute; left: 5%; right: 5%; bottom: 15%; height: 19px; border-radius: 50%; border: 2px solid #a7dcd2; background: #193132; }
+.cake-candles { position: absolute; z-index: 3; left: 29%; right: 29%; bottom: 66%; display: flex; justify-content: space-between; }
+.cake-candles i { position: relative; width: 9px; height: 40px; background: repeating-linear-gradient(135deg, #4de0c5 0 5px, #f4f1e7 5px 10px); }
+.cake-candles i b { position: absolute; left: 1px; top: -13px; width: 7px; height: 12px; border-radius: 70% 30% 65% 35%; transform: rotate(45deg); background: #ffd86a; box-shadow: 0 0 16px #ffb84d; animation: candle-flicker 1s ease-in-out infinite alternate; }
+.cake-candles i:nth-child(2) b { animation-delay: .35s; }
+.cake-candles i:nth-child(3) b { animation-delay: .65s; }
+.cake-heart { position: absolute; z-index: 3; left: 50%; bottom: 32%; transform: translateX(-50%); color: #fff0df; font-size: 25px; }
+.cake-spark { position: absolute; color: #ffe183; font-size: 20px; animation: sparkle 2.4s ease-in-out infinite; }
+.spark-one { left: 1%; top: 26%; }.spark-two { right: 0; top: 5%; animation-delay: .8s; }
+.birthday-portrait { position: relative; width: min(48%, 280px); aspect-ratio: 3 / 4; margin: -20px 15px 0 0; padding: 10px 10px 36px; border: 1px solid rgba(255, 231, 195, .7); background: #ede5d3; transform: rotate(4deg); box-shadow: 0 22px 50px #0009; }
+.birthday-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; background: #142023; }
+.birthday-portrait figcaption { position: absolute; bottom: 11px; left: 10px; right: 10px; overflow: hidden; color: #223331; font: 8px var(--mono); letter-spacing: .13em; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.birthday-portrait:has(img[hidden]) { display: grid; place-items: center; }
+.birthday-portrait:has(img[hidden]) figcaption { top: 50%; bottom: auto; transform: translateY(-50%); color: #4de0c5; }
+.birthday-hat { position: absolute; z-index: 3; top: -24px; left: 50%; width: 61px; height: 58px; transform: translateX(-50%) rotate(-9deg); }
+.birthday-hat:before { content: ""; position: absolute; inset: 3px 4px 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: linear-gradient(120deg, #4de0c5, #008f81); }
+.birthday-hat:after { content: ""; position: absolute; bottom: 0; left: -3px; width: 67px; height: 9px; border-radius: 50%; background: #f1d47a; }
+.birthday-hat i { position: absolute; z-index: 1; top: -3px; left: 26px; width: 13px; height: 13px; border-radius: 50%; background: #ef5964; }
+.gallery-heading { display: flex; align-items: end; justify-content: space-between; margin: 55px 0 22px; }
+.gallery-heading h3 { margin: 9px 0 0; font: 800 clamp(38px, 5vw, 58px)/.9 var(--display); }
+.gallery-heading h3 em { color: var(--teal); font-style: normal; }
+.photo-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gallery-photo { aspect-ratio: 1; margin: 0; overflow: hidden; border: 1px solid var(--line); background: #10191c; }
+.gallery-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.gallery-photo:hover img { transform: scale(1.05); }
+.gallery-empty { grid-column: 1 / -1; padding: 28px; border: 1px dashed var(--line); color: #829694; font: 10px var(--mono); text-align: center; }
+.media-admin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.admin-media-card { min-width: 0; padding: 15px; border: 1px solid rgba(145, 177, 172, .13); background: rgba(5, 10, 12, .5); }
+.admin-media-card h3 { margin: 0 0 6px; color: var(--teal); font: 700 20px var(--display); }
+.file-picker { display: inline-flex; align-items: center; justify-content: center; width: fit-content; margin: 12px 0; }
+.visually-hidden { position: absolute; width: 1px !important; height: 1px !important; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.media-preview { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.media-preview-item { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 7px; }
+.media-preview-item img { width: 100px; height: 100px; object-fit: cover; border: 1px solid var(--line); }
+.media-preview-item audio { width: 100%; max-width: 280px; }
+.media-preview-item .secondary-button { margin: 0; padding-inline: 10px; }
+.media-gallery-preview .media-preview-item img { width: 78px; height: 78px; }
+@keyframes candle-flicker { from { opacity: .8; transform: rotate(38deg) scale(.9); } to { opacity: 1; transform: rotate(51deg) scale(1.08); } }
+@keyframes sparkle { 0%, 100% { opacity: .35; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(35deg); } }
 @media (max-width: 850px) {
   .topbar, main, footer { width: min(100% - 38px, 680px); }
   .hero { grid-template-columns: 1fr; padding-top: 42px; }
@@ -194,6 +245,10 @@ footer a { color: var(--teal); }
   .garage-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .reveal-card { grid-template-columns: 1fr; }
   .reveal-copy { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .celebration-card { grid-template-columns: 1fr; }
+  .celebration-heading { padding: 35px 30px 0; }
+  .birthday-stage { min-height: 350px; }
+  .media-admin-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 540px) {
   .topbar, main, footer { width: calc(100% - 30px); }
@@ -240,6 +295,19 @@ footer a { color: var(--teal); }
   .team-card { min-height: 132px; }
   .final-note { margin-top: 70px; align-items: start; flex-direction: column; gap: 13px; }
   .final-note p { font-size: 18px; }
+  .celebration-section { padding-top: 76px; }
+  .celebration-heading { padding: 28px 20px 0; }
+  .celebration-heading h2 { font-size: 64px; }
+  .birthday-stage { min-height: 270px; gap: 12px; padding: 30px 10px; }
+  .cake-art { height: 190px; margin-top: 65px; }
+  .cake-layer { height: 47px; }
+  .layer-two { height: 37px; }
+  .cake-candles i { width: 7px; height: 31px; }
+  .birthday-portrait { margin-right: 8px; padding: 7px 7px 28px; }
+  .birthday-portrait figcaption { bottom: 8px; font-size: 6px; }
+  .birthday-hat { transform: translateX(-50%) rotate(-9deg) scale(.8); }
+  .gallery-heading { align-items: start; flex-direction: column; gap: 9px; margin-top: 42px; }
+  .photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   footer { min-height: 72px; font-size: 6px; letter-spacing: .07em; gap: 8px; }
   .admin-hero { padding-top: 50px; }
   .admin-card { padding: 17px; }

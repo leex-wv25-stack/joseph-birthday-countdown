@@ -1,7 +1,12 @@
 const DAYS = Array.from({ length: 7 }, (_, index) => index + 1);
 const RACE_YEAR = 2027;
+const MEDIA_BUCKET = "birthday-media";
+const IMAGE_LIMIT = 8 * 1024 * 1024;
+const AUDIO_LIMIT = 20 * 1024 * 1024;
 const $ = (selector) => document.querySelector(selector);
 let supabase;
+let mediaFiles = { portrait: [], gallery: [], music: [] };
+let mediaUploadsReady = false;
 
 function message(element, text, isError = false) {
   element.textContent = text;
@@ -49,6 +54,135 @@ function escapeAttribute(text) {
   return escapeHtml(text).replace(/"/g, "&quot;");
 }
 
+function mediaUrl(path) {
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function listMedia(prefix) {
+  const { data, error } = await supabase.storage.from(MEDIA_BUCKET).list(prefix, {
+    limit: 100,
+    sortBy: { column: "created_at", order: "desc" }
+  });
+  if (error) throw error;
+  return (data || []).filter((item) => item.id).map((item) => ({
+    name: item.name,
+    path: `${prefix}/${item.name}`,
+    url: mediaUrl(`${prefix}/${item.name}`)
+  }));
+}
+
+function renderMediaPreview(container, files, kind) {
+  container.replaceChildren();
+  for (const file of files) {
+    const item = document.createElement("div");
+    item.className = "media-preview-item";
+    if (kind === "music") {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.src = file.url;
+      item.append(audio);
+    } else {
+      const image = document.createElement("img");
+      image.src = file.url;
+      image.alt = kind === "portrait" ? "Current birthday portrait" : "Photo album image";
+      item.append(image);
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button";
+    remove.textContent = "REMOVE";
+    remove.addEventListener("click", () => removeMedia(file));
+    item.append(remove);
+    container.append(item);
+  }
+}
+
+async function refreshMediaEditor() {
+  mediaFiles = {
+    portrait: await listMedia("portrait"),
+    gallery: await listMedia("gallery"),
+    music: await listMedia("music")
+  };
+  renderMediaPreview($("#portrait-preview"), mediaFiles.portrait, "portrait");
+  renderMediaPreview($("#gallery-preview"), mediaFiles.gallery, "gallery");
+  renderMediaPreview($("#music-preview"), mediaFiles.music, "music");
+}
+
+async function uploadMedia(file, prefix, kind) {
+  const isImage = kind !== "music";
+  const validTypes = isImage ? ["image/jpeg", "image/png", "image/webp"] : ["audio/mpeg"];
+  const sizeLimit = isImage ? IMAGE_LIMIT : AUDIO_LIMIT;
+  if (!validTypes.includes(file.type) || file.size > sizeLimit) {
+    throw new Error(isImage
+      ? "Choose a JPG, PNG or WebP image no larger than 8 MB."
+      : "Choose an MP3 file no larger than 20 MB.");
+  }
+  const name = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "upload";
+  const path = `${prefix}/${crypto.randomUUID()}-${name}`;
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: false
+  });
+  if (error) throw error;
+
+  const previous = mediaFiles[kind];
+  if ((kind === "portrait" || kind === "music") && previous.length) {
+    const { error: removeError } = await supabase.storage.from(MEDIA_BUCKET).remove(previous.map((item) => item.path));
+    if (removeError) throw removeError;
+  }
+  await refreshMediaEditor();
+}
+
+async function removeMedia(file) {
+  const status = $("#media-message");
+  status.classList.remove("error");
+  message(status, "Removing…");
+  try {
+    const { error } = await supabase.storage.from(MEDIA_BUCKET).remove([file.path]);
+    if (error) throw error;
+    await refreshMediaEditor();
+    message(status, "Removed.");
+  } catch (error) {
+    console.error("Could not remove birthday media.", error);
+    message(status, error.message || "Could not remove this file.", true);
+  }
+}
+
+function setupMediaUploads() {
+  const controls = [
+    { selector: "#portrait-upload", prefix: "portrait", kind: "portrait" },
+    { selector: "#gallery-upload", prefix: "gallery", kind: "gallery" },
+    { selector: "#music-upload", prefix: "music", kind: "music" }
+  ];
+  for (const control of controls) {
+    const input = $(control.selector);
+    input.addEventListener("change", async () => {
+      const files = [...input.files];
+      input.value = "";
+      if (!files.length) return;
+      const status = $("#media-message");
+      status.classList.remove("error");
+      message(status, "Uploading…");
+      input.disabled = true;
+      try {
+        for (const file of files) await uploadMedia(file, control.prefix, control.kind);
+        message(status, "Uploaded. The public birthday page is updated.");
+      } catch (error) {
+        console.error("Could not upload birthday media.", error);
+        message(status, error.message || "Upload failed. Check the media setup and try again.", true);
+        try {
+          await refreshMediaEditor();
+        } catch (refreshError) {
+          console.error("Could not refresh birthday media previews.", refreshError);
+        }
+      } finally {
+        input.disabled = false;
+      }
+    });
+  }
+}
+
 async function loadEditor() {
   const [daysResult, questionsResult, answersResult] = await Promise.all([
     supabase.from("day_content").select("*").order("day_number"),
@@ -61,6 +195,16 @@ async function loadEditor() {
   setupEditor(daysResult.data, questionsResult.data, answersResult.data);
   $("#login-card").hidden = true;
   $("#editor-card").hidden = false;
+  if (!mediaUploadsReady) {
+    setupMediaUploads();
+    mediaUploadsReady = true;
+  }
+  try {
+    await refreshMediaEditor();
+  } catch (error) {
+    console.error("Could not load birthday media. Run supabase-media-setup.sql.", error);
+    message($("#media-message"), "Media storage is not set up yet. Run supabase-media-setup.sql in the Supabase SQL Editor, then refresh.", true);
+  }
 }
 
 function splitAnswers(value) {

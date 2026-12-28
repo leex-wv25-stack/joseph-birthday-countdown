@@ -13,6 +13,7 @@ const EMPTY_CONTENT = {
   questions: Array.from({ length: 3 }, () => ({ question: "", answers: [] }))
 };
 let content = structuredClone(EMPTY_CONTENT);
+let celebrationMedia = { portrait: null, gallery: [], music: null };
 let supabase = null;
 let selectedDay = null;
 let toastTimer;
@@ -26,6 +27,78 @@ function showToast(message) {
   toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function publicMediaUrl(path) {
+  return supabase.storage.from("birthday-media").getPublicUrl(path).data.publicUrl;
+}
+
+async function listPublicMedia(prefix) {
+  const { data, error } = await supabase.storage.from("birthday-media").list(prefix, {
+    limit: 100,
+    sortBy: { column: "created_at", order: "desc" }
+  });
+  if (error) throw error;
+  return (data || [])
+    .filter((item) => item.id)
+    .map((item) => ({ name: item.name, url: publicMediaUrl(`${prefix}/${item.name}`) }));
+}
+
+async function loadCelebrationMedia() {
+  const [portrait, gallery, music] = await Promise.all([
+    listPublicMedia("portrait"),
+    listPublicMedia("gallery"),
+    listPublicMedia("music")
+  ]);
+  celebrationMedia = { portrait: portrait[0] || null, gallery, music: music[0] || null };
+  renderCelebrationMedia();
+}
+
+function renderCelebrationMedia() {
+  const portrait = $("#celebration-portrait");
+  const placeholder = $("#portrait-placeholder");
+  if (celebrationMedia.portrait) {
+    portrait.src = celebrationMedia.portrait.url;
+    portrait.hidden = false;
+    placeholder.hidden = true;
+  } else {
+    portrait.removeAttribute("src");
+    portrait.hidden = true;
+    placeholder.hidden = false;
+  }
+
+  const gallery = $("#photo-gallery");
+  gallery.replaceChildren();
+  if (!celebrationMedia.gallery.length) {
+    const empty = document.createElement("p");
+    empty.className = "gallery-empty";
+    empty.textContent = "The album is waiting for its first memories.";
+    gallery.append(empty);
+  } else {
+    celebrationMedia.gallery.forEach((photo, index) => {
+      const card = document.createElement("figure");
+      card.className = "gallery-photo";
+      const image = document.createElement("img");
+      image.src = photo.url;
+      image.alt = `Birthday album photo ${index + 1}`;
+      image.loading = "lazy";
+      card.append(image);
+      gallery.append(card);
+    });
+  }
+
+  const audio = $("#background-music");
+  const musicButton = $("#celebration-music");
+  const musicStatus = $("#music-status");
+  if (celebrationMedia.music) {
+    audio.src = celebrationMedia.music.url;
+    musicButton.disabled = false;
+    musicStatus.textContent = "Tap to play or pause the birthday music.";
+  } else {
+    audio.removeAttribute("src");
+    musicButton.disabled = false;
+    musicStatus.textContent = "Birthday music will play here when a song is uploaded.";
+  }
 }
 
 function currentProgress() {
@@ -71,6 +144,12 @@ async function loadCloudContent() {
     }
     for (const row of questionsResult.data) {
       content.questions[row.question_number - 1] = { question: row.prompt || "", answers: [] };
+    }
+    try {
+      await loadCelebrationMedia();
+    } catch (error) {
+      console.error("Could not load birthday photos and music.", error);
+      showToast("Birthday photos and music are not available. Check the media setup.");
     }
     renderDays();
     renderGarage();
@@ -143,6 +222,7 @@ function renderDays() {
 function renderGarage() {
   const progress = currentProgress();
   const unlocked = carsEarned(progress);
+  $("#celebration").hidden = unlocked < 11;
   $("#garage-progress").textContent = `${String(unlocked).padStart(2, "0")} / 11`;
   const garage = $("#garage-grid");
   garage.innerHTML = "";
@@ -157,6 +237,7 @@ function renderGarage() {
       <span class="team-name">${name}<span class="team-state">${isUnlocked ? "✓" : "—"}</span></span>`;
     garage.append(item);
   });
+  renderCelebrationMedia();
 }
 
 function openDay(day) {
@@ -287,6 +368,9 @@ async function submitFinalAnswer(index) {
   renderGarage();
   renderDays();
   if (selectedDay) renderReveal(selectedDay);
+  if (carsEarned(progress) === 11) {
+    $("#celebration").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   showToast(`Correct! Car ${String(carsEarned(progress)).padStart(2, "0")} is yours.`);
 }
 
@@ -418,6 +502,30 @@ function updateCountdown() {
   $("#countdown-label").textContent = days === 0 && hours === 0 && minutes === 0 && seconds === 0 ? "HAPPY BIRTHDAY, LIGHTS OUT!" : "LIGHTS OUT IN";
   $(".year-label").textContent = target.year;
 }
+
+$("#celebration-music").addEventListener("click", async () => {
+  const audio = $("#background-music");
+  const button = $("#celebration-music");
+  const status = $("#music-status");
+  if (!audio.src) {
+    status.textContent = "No birthday song has been uploaded yet.";
+    return;
+  }
+  if (!audio.paused) {
+    audio.pause();
+    button.textContent = "♫  RESUME THE MUSIC";
+    status.textContent = "Music paused.";
+    return;
+  }
+  try {
+    await audio.play();
+    button.textContent = "Ⅱ  PAUSE THE MUSIC";
+    status.textContent = "Playing your birthday song.";
+  } catch (error) {
+    console.error("Birthday music could not be played.", error);
+    status.textContent = "Music could not start. Tap to try again.";
+  }
+});
 
 $("#close-reveal").addEventListener("click", () => {
   activeCameraCleanup?.();

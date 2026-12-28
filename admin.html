@@ -22,7 +22,7 @@
       <section class="admin-hero">
         <p class="eyebrow"><span>PRIVATE PIT WALL</span><span class="eyebrow-line"></span><span>ADMIN ONLY</span></p>
         <h1>TEAM <em>RADIO.</em></h1>
-        <p>Write the quote, letter and final quiz answers here. Save updates to the live site whenever you're ready.</p>
+        <p>Write your notes, manage birthday photos and music, and save updates to the live site.</p>
       </section>
       <section class="admin-card" id="login-card">
         <h2>OWNER <span>ACCESS</span></h2>
@@ -46,6 +46,32 @@
         <h2 style="margin-top:30px">THE FINAL <span>QUESTIONS</span></h2>
         <p class="admin-help">Accepted answers are private. Separate alternative answers with commas.</p>
         <div id="question-editor"></div>
+        <h2 style="margin-top:30px">THE BIRTHDAY <span>CELEBRATION</span></h2>
+        <p class="admin-help">These files are public and can be accessed by anyone; the 11-car unlock only hides the celebration on the page. Upload photos and music you have permission to share. Images: JPG, PNG or WebP (up to 8 MB each). Music: MP3 (up to 20 MB).</p>
+        <div class="media-admin-grid">
+          <section class="admin-media-card">
+            <h3>MAIN BIRTHDAY PHOTO</h3>
+            <p class="admin-help">Joseph's photo will appear with a birthday hat.</p>
+            <label class="camera-button file-picker" for="portrait-upload">CHOOSE PHOTO</label>
+            <input id="portrait-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp">
+            <div class="media-preview" id="portrait-preview"></div>
+          </section>
+          <section class="admin-media-card">
+            <h3>PHOTO ALBUM</h3>
+            <p class="admin-help">Choose one or more photos to add to the public album.</p>
+            <label class="camera-button file-picker" for="gallery-upload">ADD ALBUM PHOTOS</label>
+            <input id="gallery-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <div class="media-preview media-gallery-preview" id="gallery-preview"></div>
+          </section>
+          <section class="admin-media-card">
+            <h3>BIRTHDAY MUSIC</h3>
+            <p class="admin-help">Upload an MP3 you have the right to use. It starts only when Joseph taps the celebration button.</p>
+            <label class="camera-button file-picker" for="music-upload">CHOOSE MP3</label>
+            <input id="music-upload" class="visually-hidden" type="file" accept="audio/mpeg,.mp3">
+            <div class="media-preview" id="music-preview"></div>
+          </section>
+        </div>
+        <p class="admin-message" id="media-message" role="status"></p>
         <div class="admin-actions" style="margin-top:20px">
           <button class="camera-button" id="publish-button" type="button">SAVE & PUBLISH UPDATES</button>
           <span class="admin-message" id="publish-message" role="status"></span>
