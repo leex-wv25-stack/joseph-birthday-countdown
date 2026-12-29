@@ -75,23 +75,4 @@ on conflict (question_number) do nothing;
 insert into public.birthday_answer_keys (question_number) values (1), (2), (3)
 on conflict (question_number) do nothing;
 
-create or replace function public.check_birthday_answer(question_no_input integer, submitted_answer text)
-returns boolean
-language sql
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.birthday_questions q
-    join public.birthday_answer_keys a using (question_number)
-    cross join lateral unnest(a.accepted_answers) as accepted(answer)
-    where q.question_number = question_no_input
-      and q.available_on <= (timezone('Asia/Kuala_Lumpur', now()))::date
-      and lower(regexp_replace(trim(accepted.answer), '\s+', '', 'g')) =
-          lower(regexp_replace(trim(coalesce(submitted_answer, '')), '\s+', '', 'g'))
-  );
-$$;
-
-revoke all on function public.check_birthday_answer(integer, text) from public;
-grant execute on function public.check_birthday_answer(integer, text) to anon, authenticated;
+drop function if exists public.check_birthday_answer(integer, text);

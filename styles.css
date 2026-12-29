@@ -157,7 +157,9 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .unlocked-tag strong { color: var(--cream); font-size: 12px; }
 .garage-section { padding-top: 110px; }
 .garage-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-.team-card { position: relative; min-height: 151px; display: flex; flex-direction: column; justify-content: space-between; padding: 13px; overflow: hidden; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0a1113; }
+.team-card { position: relative; width: 100%; min-width: 0; min-height: 151px; display: flex; flex-direction: column; justify-content: space-between; padding: 13px; overflow: hidden; appearance: none; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0a1113; color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
+.team-card:not(:disabled):hover { z-index: 1; transform: translateY(-3px); border-color: var(--team-color); }
+.team-card:disabled { cursor: not-allowed; }
 .team-card:after { content: ""; position: absolute; top: 30%; left: -25%; width: 150%; height: 45%; transform: rotate(-20deg); background: var(--team-color, #34d1b8); opacity: .1; }
 .team-card.locked { filter: grayscale(1); opacity: .46; }
 .team-number { position: relative; z-index: 1; color: #879896; font: 8px var(--mono); letter-spacing: .13em; }
@@ -168,6 +170,20 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .mini-wheel.front { right: 8%; }.mini-wheel.rear { left: 11%; }
 .team-name { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; font: 700 19px/.9 var(--display); text-transform: uppercase; }
 .team-state { color: var(--teal); font: 8px var(--mono); letter-spacing: .08em; }
+.gift-reveal { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: rgba(2, 6, 8, .86); backdrop-filter: blur(7px); }
+.gift-card { position: relative; width: min(460px, 100%); min-height: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 32px 32px; border: 1px solid rgba(77, 224, 197, .4); background: radial-gradient(ellipse at 50% 20%, rgba(77, 224, 197, .12), transparent 55%), linear-gradient(145deg, #121c1e, #080e10); text-align: center; box-shadow: 0 25px 90px #000b; }
+.gift-card > .eyebrow { align-self: stretch; justify-content: center; }
+.gift-close { position: absolute; top: 12px; right: 15px; width: 36px; height: 36px; border: 1px solid var(--line); background: transparent; color: var(--cream); font: 26px/1 var(--body); cursor: pointer; }
+.gift-close:hover { border-color: var(--teal); color: var(--teal); }
+.gift-box-art { position: relative; width: 160px; height: 140px; margin: 32px auto 22px; filter: drop-shadow(0 15px 14px #0009); }
+.gift-box-body { position: absolute; left: 18px; right: 18px; bottom: 8px; height: 82px; border: 2px solid #e8c987; background: linear-gradient(90deg, #b93443 0 39%, #f5d485 39% 48%, #bd3948 48% 100%); }
+.gift-box-lid { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 83px; height: 27px; border: 2px solid #f1d998; background: linear-gradient(90deg, #d74854 0 39%, #ffdf91 39% 48%, #d74854 48% 100%); }
+.gift-box-ribbon { position: absolute; z-index: 3; left: 72px; bottom: 8px; width: 17px; height: 102px; border-inline: 2px solid #ffe6aa; background: #f3d37e; }
+.gift-box-bow { position: absolute; z-index: 4; left: 60px; bottom: 105px; width: 42px; height: 28px; border: 7px solid #ffe6aa; border-radius: 80% 10% 80% 10%; transform: rotate(-8deg); }
+.gift-card h2 { margin: 0 0 12px; color: var(--teal); font: 800 36px/1 var(--display); text-transform: uppercase; }
+.gift-card > p:not(.eyebrow) { max-width: 340px; margin: 0; color: #d3dbd5; font: 500 20px/1.5 var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gift-signoff { margin-top: 27px; color: #8da09e; font: 8px var(--mono); letter-spacing: .16em; }
+.gift-signoff span { color: var(--red); }
 .final-note { display: flex; align-items: center; justify-content: space-between; margin-top: 100px; padding: 27px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .final-note-label { color: #718482; font: 9px var(--mono); letter-spacing: .16em; }.final-note-label span { color: var(--teal); }
 .final-note p { margin: 0; font: 600 20px/1.4 var(--display); }.final-note p em { color: #a8b7b3; font-style: normal; }
@@ -198,6 +214,7 @@ footer a { color: var(--teal); }
 .admin-help { margin: 12px 0 0; color: #738482; font-size: 10px; line-height: 1.7; }
 .admin-day, .admin-question { margin-top: 12px; padding: 17px; border: 1px solid rgba(145, 177, 172, .13); background: rgba(5, 10, 12, .5); }
 .admin-day h3, .admin-question h3 { margin: 0 0 13px; color: var(--teal); font: 700 21px var(--display); }
+.admin-gift h3 { display: flex; align-items: center; justify-content: space-between; }
 .team-colors { display: flex; gap: 6px; align-items: center; color: #80928f; font: 8px var(--mono); }
 .team-colors i { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
 .celebration-section { padding-top: 110px; }
@@ -329,6 +346,8 @@ footer a { color: var(--teal); }
   .checkin-panel { padding: 22px 18px; }
   .garage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team-card { min-height: 132px; }
+  .gift-card { min-height: 390px; padding: 38px 20px 25px; }
+  .gift-card h2 { font-size: 31px; }
   .final-note { margin-top: 70px; align-items: start; flex-direction: column; gap: 13px; }
   .final-note p { font-size: 18px; }
   .celebration-section { padding-top: 76px; }

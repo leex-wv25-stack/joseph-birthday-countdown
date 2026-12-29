@@ -1,4 +1,5 @@
 const DAYS = Array.from({ length: 7 }, (_, index) => index + 1);
+const CARS = Array.from({ length: 11 }, (_, index) => index + 1);
 const RACE_YEAR = 2027;
 const MEDIA_BUCKET = "birthday-media";
 const IMAGE_LIMIT = 8 * 1024 * 1024;
@@ -17,10 +18,14 @@ function dayDate(day) {
   return `${RACE_YEAR}-01-${String(day).padStart(2, "0")}`;
 }
 
-function setupEditor(days, questions, keys) {
+function carUnlockDay(carNumber) {
+  return carNumber <= 3 ? carNumber : 4 + Math.floor((carNumber - 4) / 2);
+}
+
+function setupEditor(days, questions, gifts) {
   const dayRows = new Map((days || []).map((row) => [row.day_number, row]));
   const questionRows = new Map((questions || []).map((row) => [row.question_number, row]));
-  const answerRows = new Map((keys || []).map((row) => [row.question_number, row]));
+  const giftRows = new Map((gifts || []).map((row) => [row.car_number, row]));
   $("#day-editor").innerHTML = DAYS.map((day) => {
     const row = dayRows.get(day) || {};
     return `<article class="admin-day">
@@ -33,12 +38,20 @@ function setupEditor(days, questions, keys) {
   }).join("");
   $("#question-editor").innerHTML = [1, 2, 3].map((number) => {
     const question = questionRows.get(number) || {};
-    const answers = answerRows.get(number)?.accepted_answers || [];
     return `<article class="admin-question">
       <h3>QUESTION ${number}</h3>
       <div class="admin-form-grid">
         <div class="admin-field full"><label for="question-${number}">QUESTION FOR JOSEPH</label><textarea id="question-${number}" placeholder="Type the question…">${escapeHtml(question.prompt || "")}</textarea></div>
-        <div class="admin-field full"><label for="answers-${number}">ACCEPTED ANSWERS (PRIVATE)</label><input id="answers-${number}" type="text" value="${escapeAttribute(answers.join(", "))}" placeholder="Answer, another accepted answer"></div>
+      </div>
+    </article>`;
+  }).join("");
+  $("#gift-editor").innerHTML = CARS.map((carNumber) => {
+    const gift = giftRows.get(carNumber) || {};
+    return `<article class="admin-question admin-gift">
+      <h3>CAR ${String(carNumber).padStart(2, "0")} <span class="team-colors">UNLOCKS DAY ${String(carUnlockDay(carNumber)).padStart(2, "0")}</span></h3>
+      <div class="admin-form-grid">
+        <div class="admin-field full"><label for="gift-title-${carNumber}">GIFT TITLE</label><input id="gift-title-${carNumber}" type="text" maxlength="100" value="${escapeAttribute(gift.gift_title || "")}" placeholder="Give this present a name"></div>
+        <div class="admin-field full"><label for="gift-description-${carNumber}">GIFT DETAILS / MESSAGE</label><textarea id="gift-description-${carNumber}" maxlength="1500" placeholder="Describe the surprise or write a little message…">${escapeHtml(gift.gift_description || "")}</textarea></div>
       </div>
     </article>`;
   }).join("");
@@ -184,17 +197,24 @@ function setupMediaUploads() {
 }
 
 async function loadEditor() {
-  const [daysResult, questionsResult, answersResult] = await Promise.all([
+  const [daysResult, questionsResult] = await Promise.all([
     supabase.from("day_content").select("*").order("day_number"),
-    supabase.from("birthday_questions").select("*").order("question_number"),
-    supabase.from("birthday_answer_keys").select("*").order("question_number")
+    supabase.from("birthday_questions").select("*").order("question_number")
   ]);
   if (daysResult.error) throw daysResult.error;
   if (questionsResult.error) throw questionsResult.error;
-  if (answersResult.error) throw answersResult.error;
-  setupEditor(daysResult.data, questionsResult.data, answersResult.data);
+  let gifts = [];
+  let giftSetupError = null;
+  const giftsResult = await supabase.from("car_gifts").select("*").order("car_number");
+  if (giftsResult.error) giftSetupError = giftsResult.error;
+  else gifts = giftsResult.data;
+  setupEditor(daysResult.data, questionsResult.data, gifts);
   $("#login-card").hidden = true;
   $("#editor-card").hidden = false;
+  if (giftSetupError) {
+    console.error("Could not load editable car gifts. Run supabase-gifts-setup.sql.", giftSetupError);
+    message($("#publish-message"), "Gift settings need setup. Run supabase-gifts-setup.sql in the Supabase SQL Editor.", true);
+  }
   if (!mediaUploadsReady) {
     setupMediaUploads();
     mediaUploadsReady = true;
@@ -205,10 +225,6 @@ async function loadEditor() {
     console.error("Could not load birthday media. Run supabase-media-setup.sql.", error);
     message($("#media-message"), "Media storage is not set up yet. Run supabase-media-setup.sql in the Supabase SQL Editor, then refresh.", true);
   }
-}
-
-function splitAnswers(value) {
-  return [...new Set(value.split(/[,，、|]/).map((answer) => answer.trim()).filter(Boolean))];
 }
 
 async function publish() {
@@ -226,16 +242,18 @@ async function publish() {
     available_on: dayDate(7),
     prompt: $(`#question-${questionNumber}`).value.trim()
   }));
-  const answers = [1, 2, 3].map((questionNumber) => ({
-    question_number: questionNumber,
-    accepted_answers: splitAnswers($(`#answers-${questionNumber}`).value)
+  const gifts = CARS.map((carNumber) => ({
+    car_number: carNumber,
+    available_on: dayDate(carUnlockDay(carNumber)),
+    gift_title: $(`#gift-title-${carNumber}`).value.trim(),
+    gift_description: $(`#gift-description-${carNumber}`).value.trim()
   }));
   const dayResult = await supabase.from("day_content").upsert(days, { onConflict: "day_number" });
   if (dayResult.error) throw dayResult.error;
   const questionResult = await supabase.from("birthday_questions").upsert(questions, { onConflict: "question_number" });
   if (questionResult.error) throw questionResult.error;
-  const answerResult = await supabase.from("birthday_answer_keys").upsert(answers, { onConflict: "question_number" });
-  if (answerResult.error) throw answerResult.error;
+  const giftResult = await supabase.from("car_gifts").upsert(gifts, { onConflict: "car_number" });
+  if (giftResult.error) throw giftResult.error;
   message(status, "Published. Joseph's shared link now has your latest updates.");
 }
 

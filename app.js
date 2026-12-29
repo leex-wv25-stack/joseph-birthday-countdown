@@ -1,10 +1,10 @@
 const TEAM_NAMES = [
-  "Mercedes", "Ferrari", "Haas", "McLaren", "Red Bull", "Racing Bulls",
-  "Alpine", "Audi", "Aston Martin", "Williams", "Cadillac"
+  "Ferrari", "Haas", "McLaren", "Red Bull", "Racing Bulls", "Alpine",
+  "Audi", "Aston Martin", "Williams", "Cadillac", "Mercedes"
 ];
 const TEAM_COLORS = [
-  "#51d8c6", "#e33145", "#dce2e0", "#ff8e25", "#3f75ee", "#b8dc3c",
-  "#317be8", "#ec3c3b", "#9acdb0", "#2c70ec", "#b3b8c2"
+  "#e33145", "#dce2e0", "#ff8e25", "#3f75ee", "#b8dc3c", "#317be8",
+  "#ec3c3b", "#9acdb0", "#2c70ec", "#b3b8c2", "#51d8c6"
 ];
 const RACE_YEAR = 2027;
 const STORAGE_KEY = "joseph-birthday-gp-progress-v1";
@@ -16,12 +16,18 @@ const PREVIEW_PROGRESS = {
 };
 const EMPTY_CONTENT = {
   days: Array.from({ length: 7 }, () => ({ quote: "", letter: "" })),
-  questions: Array.from({ length: 3 }, () => ({ question: "", answers: [] }))
+  questions: Array.from({ length: 3 }, () => ({ question: "" })),
+  gifts: Array.from({ length: 11 }, (_, index) => ({
+    car_number: index + 1,
+    gift_title: "",
+    gift_description: ""
+  }))
 };
 let content = structuredClone(EMPTY_CONTENT);
 let celebrationMedia = { portrait: null, gallery: [], music: null };
 let supabase = null;
 let selectedDay = null;
+let giftTrigger = null;
 let toastTimer;
 let activeCameraCleanup = null;
 
@@ -170,7 +176,15 @@ async function loadCloudContent() {
       content.days[row.day_number - 1] = { quote: row.quote || "", letter: row.letter || "" };
     }
     for (const row of questionsResult.data) {
-      content.questions[row.question_number - 1] = { question: row.prompt || "", answers: [] };
+      content.questions[row.question_number - 1] = { question: row.prompt || "" };
+    }
+    try {
+      const { data: gifts, error } = await supabase.from("car_gifts").select("car_number,gift_title,gift_description").order("car_number");
+      if (error) throw error;
+      for (const row of gifts) content.gifts[row.car_number - 1] = row;
+    } catch (error) {
+      console.error("Could not load car gift descriptions. Run supabase-gifts-setup.sql.", error);
+      showToast("Gift descriptions are not set up yet. The owner can run supabase-gifts-setup.sql.");
     }
     try {
       await loadCelebrationMedia();
@@ -207,17 +221,18 @@ function availableDays() {
 function carsEarned(progress = currentProgress()) {
   let cars = 0;
   for (let day = 1; day <= 6; day++) {
-    if (progress.checkedIn.includes(day)) cars += day === 5 || day === 6 ? 2 : 1;
+    if (progress.checkedIn.includes(day)) cars += day <= 3 ? 1 : 2;
   }
-  return Math.min(11, cars + progress.answers.filter(Boolean).length);
+  if (progress.checkedIn.includes(7) && progress.answers.filter(Boolean).length === 3) cars += 2;
+  return Math.min(11, cars);
 }
 
 function carsEarnedThroughDay(day, progress) {
   let cars = 0;
   for (let stage = 1; stage <= Math.min(day, 6); stage++) {
-    if (progress.checkedIn.includes(stage)) cars += stage === 5 || stage === 6 ? 2 : 1;
+    if (progress.checkedIn.includes(stage)) cars += stage <= 3 ? 1 : 2;
   }
-  if (day >= 7) cars += progress.answers.filter(Boolean).length;
+  if (day >= 7 && progress.checkedIn.includes(7) && progress.answers.filter(Boolean).length === 3) cars += 2;
   return cars;
 }
 
@@ -229,7 +244,7 @@ function renderDays() {
   for (let day = 1; day <= 7; day++) {
     const open = day <= available;
     const complete = day <= 6 ? progress.checkedIn.includes(day) : progress.answers.filter(Boolean).length === 3;
-    const cars = day === 7 ? 3 : day === 5 || day === 6 ? 2 : 1;
+    const cars = day <= 3 ? 1 : 2;
     const button = document.createElement("button");
     button.className = `day-card${open ? "" : " is-locked"}${day === available && available < 8 ? " is-today" : ""}${complete ? " is-done" : ""}${day === 7 ? " is-final" : ""}`;
     button.type = "button";
@@ -240,7 +255,7 @@ function renderDays() {
       <span class="day-date">${String(day).padStart(2, "0")}</span>
       <span class="day-month">JANUARY / JOSEPH'S BIRTHDAY WEEK</span>
       <span class="day-status ${open ? "" : "locked"}"><span class="status-icon">${complete ? "✓" : open ? "↗" : "⌑"}</span>${complete ? "COMPLETED" : open ? "OPEN PIT LANE" : `LOCKED / JAN ${String(day).padStart(2, "0")}`}</span>
-      <span class="day-car-count">${day === 7 ? "3 QUIZ CARS" : `${cars} ${cars === 1 ? "CAR" : "CARS"} TO WIN`}</span>`;
+      <span class="day-car-count">${day === 7 ? "2 CARS / 3 QUESTIONS" : `${cars} ${cars === 1 ? "CAR" : "CARS"} TO WIN`}</span>`;
     if (open) button.addEventListener("click", () => openDay(day));
     grid.append(button);
   }
@@ -255,16 +270,36 @@ function renderGarage() {
   garage.innerHTML = "";
   TEAM_NAMES.forEach((name, index) => {
     const isUnlocked = index < unlocked;
-    const item = document.createElement("article");
+    const item = document.createElement("button");
     item.className = `team-card${isUnlocked ? "" : " locked"}`;
+    item.type = "button";
+    item.disabled = !isUnlocked;
+    item.setAttribute("aria-label", isUnlocked ? `Open gift for car ${index + 1}, ${name}` : `Car ${index + 1}, ${name}, locked`);
     item.style.setProperty("--team-color", TEAM_COLORS[index]);
     item.innerHTML = `
       <span class="team-number">CAR ${String(index + 1).padStart(2, "0")} / ${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
       <span class="team-car" aria-hidden="true"><i class="mini-car-body"></i><i class="mini-car-wing"></i><i class="mini-wheel rear"></i><i class="mini-wheel front"></i></span>
       <span class="team-name">${name}<span class="team-state">${isUnlocked ? "✓" : "—"}</span></span>`;
+    if (isUnlocked) item.addEventListener("click", () => openGift(index + 1));
     garage.append(item);
   });
   renderCelebrationMedia();
+}
+
+function openGift(carNumber) {
+  const gift = content.gifts[carNumber - 1] || {};
+  giftTrigger = document.activeElement;
+  $("#gift-car-label").textContent = `CAR ${String(carNumber).padStart(2, "0")} / ${TEAM_NAMES[carNumber - 1]}`;
+  $("#gift-title").textContent = gift.gift_title || "A surprise for you";
+  $("#gift-description").textContent = gift.gift_description || "Your gift details will appear here. I can't wait for you to open it.";
+  $("#gift-reveal").hidden = false;
+  $("#close-gift").focus();
+}
+
+function closeGift() {
+  $("#gift-reveal").hidden = true;
+  giftTrigger?.focus();
+  giftTrigger = null;
 }
 
 function openDay(day) {
@@ -336,7 +371,7 @@ function renderFinalQuiz(panel) {
     return;
   }
   const index = progress.answers.findIndex((answer) => !answer);
-  const item = content.questions[index] || { question: "", answers: [] };
+  const item = content.questions[index] || { question: "" };
   panel.innerHTML = `
     <span class="checkin-title">FINAL LAP / QUESTION ${index + 1} OF 3</span>
     <h3>One last<br>challenge.</h3>
@@ -345,9 +380,9 @@ function renderFinalQuiz(panel) {
       <p>${escapeHtml(item.question || "Your question will appear here when it is published.")}</p>
       <input id="final-answer" type="text" autocomplete="off" placeholder="Type your answer…">
     </div>
-    <button class="answer-button" id="submit-answer" type="button">LOCK IN ANSWER &nbsp; ↗</button>
+    <button class="answer-button" id="submit-answer" type="button">SUBMIT ANSWER &nbsp; ↗</button>
     <div class="camera-status" id="answer-status" role="status"></div>
-    <p class="admin-help">${completed} of 3 answers correct · ${11 - carsEarned(progress)} cars left to unlock</p>`;
+    <p class="admin-help">${completed} of 3 answers entered · answer all three to unlock the last 2 cars</p>`;
   $("#submit-answer").addEventListener("click", () => submitFinalAnswer(index));
   $("#final-answer").addEventListener("keydown", (event) => {
     if (event.key === "Enter") submitFinalAnswer(index);
@@ -371,26 +406,7 @@ async function submitFinalAnswer(index) {
     return;
   }
   if (!answer.trim()) {
-    $("#answer-status").textContent = "Not quite. Try again, my love.";
-    return;
-  }
-  if (!supabase) {
-    showToast("The final quiz is available after the website's cloud setup is complete.");
-    return;
-  }
-  try {
-    const { data, error } = await supabase.rpc("check_birthday_answer", {
-      question_no_input: index + 1,
-      submitted_answer: answer
-    });
-    if (error) throw error;
-    if (data !== true) {
-      $("#answer-status").textContent = "Not quite. Try again, my love.";
-      return;
-    }
-  } catch (error) {
-    console.error("Could not check the final quiz answer.", error);
-    $("#answer-status").textContent = "I couldn't check that answer right now. Please try again.";
+    $("#answer-status").textContent = "Please enter an answer to continue.";
     return;
   }
   const progress = currentProgress();
@@ -402,7 +418,9 @@ async function submitFinalAnswer(index) {
   if (carsEarned(progress) === 11) {
     $("#celebration").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  showToast(`Correct! Car ${String(carsEarned(progress)).padStart(2, "0")} is yours.`);
+  showToast(progress.answers.filter(Boolean).length === 3
+    ? "You answered all three! The final two cars are yours."
+    : `Answer saved! ${3 - progress.answers.filter(Boolean).length} more to go.`);
 }
 
 function completeCheckin(day) {
@@ -560,6 +578,14 @@ $("#celebration-music").addEventListener("click", async () => {
     console.error("Birthday music could not be played.", error);
     status.textContent = "Music could not start. Tap to try again.";
   }
+});
+
+$("#close-gift").addEventListener("click", closeGift);
+$("#gift-reveal").addEventListener("click", (event) => {
+  if (event.target === $("#gift-reveal")) closeGift();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !$("#gift-reveal").hidden) closeGift();
 });
 
 $("#close-reveal").addEventListener("click", () => {
