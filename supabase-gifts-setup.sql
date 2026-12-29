@@ -6,8 +6,14 @@ create table if not exists public.car_gifts (
   available_on date not null,
   gift_title text not null default '',
   gift_description text not null default '',
+  radio_message text not null default '',
+  radio_path text,
   updated_at timestamptz not null default now()
 );
+
+alter table public.car_gifts
+  add column if not exists radio_message text not null default '',
+  add column if not exists radio_path text;
 
 alter table public.car_gifts enable row level security;
 grant select, insert, update on public.car_gifts to anon, authenticated;

@@ -40,6 +40,7 @@
           <div class="hero-art-grid"></div>
           <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
           <div class="hero-number">07</div>
+          <img class="hero-background-photo" id="hero-background-photo" alt="" hidden>
           <svg class="race-car" viewBox="0 0 760 300" role="img" aria-label="A red and teal open-wheel race car">
             <defs>
               <linearGradient id="carPaint" x1="0" x2="1" y1="0" y2="1">
@@ -137,6 +138,11 @@
           <div class="gift-box-art" aria-hidden="true"><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-ribbon"></span><span class="gift-box-bow"></span></div>
           <h2 id="gift-title">A surprise for you</h2>
           <p id="gift-description">Your gift details will appear here.</p>
+          <div class="team-radio-message">
+            <p class="eyebrow"><span id="gift-radio-team">TEAM RADIO</span><span class="eyebrow-line"></span><span>ON AIR</span></p>
+            <blockquote id="gift-radio-message">Your team's message will appear here.</blockquote>
+            <audio id="gift-radio-audio" controls preload="none" hidden></audio>
+          </div>
           <span class="gift-signoff">MADE WITH LOVE <span>♥</span></span>
         </article>
       </section>
@@ -151,12 +157,21 @@
             <p class="music-status" id="music-status" role="status">Tap to start the birthday music.</p>
           </div>
           <div class="birthday-stage">
-            <div class="cake-art" role="img" aria-label="A birthday cake with glowing candles">
-              <span class="cake-spark spark-one">✦</span><span class="cake-spark spark-two">✦</span>
-              <div class="cake-candles"><i><b></b></i><i><b></b></i><i><b></b></i></div>
-              <div class="cake-top"></div><div class="cake-layer layer-one"></div><div class="cake-layer layer-two"></div>
-              <div class="cake-plate"></div><span class="cake-heart">♥</span>
-            </div>
+            <svg class="cake-art" viewBox="0 0 320 320" role="img" aria-label="A hand-drawn birthday cake with a candle">
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path class="cake-doodle-rays" d="M157 22l5-16m20 25 14-13m4 35 21-4m-47 4 2-17"/>
+                <path class="cake-flame" d="M161 57c-15-17 8-29 9-43 18 20 20 35 7 47"/>
+                <path class="cake-candle" d="M158 61l2 54 22-1-3-54"/>
+                <path class="cake-candle-stripe" d="M160 73l20-1m-20 13 20-1m-19 13 20-1"/>
+                <path class="cake-top-doodle" d="M68 123c14-19 33-4 49-11 20-9 36 2 50-5 19-9 34 8 50 0 17-9 36 5 41 16"/>
+                <path class="cake-side" d="M64 126c1 24 6 94 9 119 35 20 138 22 177-2l9-116c-30 20-157 21-195-1z"/>
+                <path class="cake-icing" d="M65 131c12-12 21 5 31 1 11-5 15-15 25-8 12 9 19 10 29 1 9-8 20-5 27 3 8 9 18 7 29-1 13-9 19 7 31 8 10 1 20-9 41-4"/>
+                <path class="cake-decoration" d="M91 164l14 18 14-18m27-1 14 19 14-20m27 1 15 18 14-20"/>
+                <path class="cake-decoration" d="M99 213c15-13 25-12 39-2m24 3c15-14 26-13 40-3m18 2 15-12"/>
+                <path class="cake-plate-doodle" d="M42 260c45 27 198 30 242-2 17 10 18 20 3 27-56 27-204 31-260 3-13-7-8-20 15-28z"/>
+                <path class="cake-sparkle" d="M53 88l4-13 4 13 13 4-13 4-4 13-4-13-13-4zm205 20 3-10 4 10 10 4-10 3-4 10-3-10-10-3z"/>
+              </g>
+            </svg>
             <figure class="birthday-portrait">
               <span class="birthday-hat" aria-hidden="true"><i></i></span>
               <img id="celebration-portrait" alt="Joseph wearing a birthday hat" hidden>
@@ -178,6 +193,66 @@
         <div class="signature">LOVE, ALWAYS <span>♥</span></div>
       </section>
     </main>
+    <section class="birthday-experience" id="birthday-experience" role="dialog" aria-modal="true" aria-label="Birthday celebration" hidden>
+      <div class="birthday-envelope-screen" id="birthday-envelope-screen">
+        <p class="eyebrow"><span>JANUARY 7 / JOSEPH'S DAY</span><span class="eyebrow-line"></span><span>FROM YOUR PIT CREW</span></p>
+        <div class="envelope-art" aria-hidden="true">
+          <div class="envelope-letter"><span>TO MY FAVORITE DRIVER</span><strong>HAPPY<br>BIRTHDAY</strong><i>OPEN ME ♥</i></div>
+          <div class="envelope-back"></div><div class="envelope-flap"></div><div class="envelope-seal">J</div>
+        </div>
+        <p class="envelope-note">A little something for your birthday, my love.</p>
+        <button class="camera-button envelope-open-button" id="open-birthday-letter" type="button">OPEN YOUR LETTER &nbsp; ↗</button>
+      </div>
+      <div class="birthday-full-page" id="birthday-full-page" hidden>
+        <header class="birthday-page-header">
+          <span>JOSEPH CHONG SZE VOON / JANUARY 7, 2027</span>
+          <button class="text-button" id="close-birthday-page" type="button">BACK TO THE GRID ×</button>
+        </header>
+        <section class="birthday-welcome">
+          <p class="eyebrow"><span>LIGHTS OUT / IT'S YOUR DAY</span><span class="eyebrow-line"></span><span>01.07.2027</span></p>
+          <h1 id="birthday-title">HAPPY<br><em>BIRTHDAY,</em><br>JOSEPH<span class="title-period">.</span></h1>
+          <p>Every lap led us here. Today, the whole track is yours.</p>
+        </section>
+        <div class="birthday-full-grid">
+          <section class="birthday-photo-upload">
+            <p class="eyebrow"><span>YOUR BIRTHDAY GRID</span><span class="eyebrow-line"></span><span>UPLOAD A PHOTO</span></p>
+            <div class="birthday-upload-frame">
+              <img id="birthday-selfie" alt="Joseph's birthday photo" hidden>
+              <span id="birthday-photo-placeholder">YOUR<br>BIRTHDAY<br>PHOTO GOES HERE</span>
+              <span class="birthday-frame-hat" aria-hidden="true">✦</span>
+            </div>
+            <label class="camera-button birthday-upload-button" for="birthday-photo-upload">CHOOSE YOUR PHOTO</label>
+            <input id="birthday-photo-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp">
+            <p id="birthday-upload-status" class="music-status birthday-upload-warning" role="status">Photos uploaded here are public. Anyone visiting the site can upload a photo, and all uploads appear in the album.</p>
+          </section>
+          <section class="birthday-cake-note">
+            <div class="birthday-cake-large">
+              <svg class="cake-art" viewBox="0 0 320 320" role="img" aria-label="A hand-drawn birthday cake with a candle">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="cake-doodle-rays" d="M157 22l5-16m20 25 14-13m4 35 21-4m-47 4 2-17"/>
+                  <path class="cake-flame" d="M161 57c-15-17 8-29 9-43 18 20 20 35 7 47"/>
+                  <path class="cake-candle" d="M158 61l2 54 22-1-3-54"/>
+                  <path class="cake-candle-stripe" d="M160 73l20-1m-20 13 20-1m-19 13 20-1"/>
+                  <path class="cake-top-doodle" d="M68 123c14-19 33-4 49-11 20-9 36 2 50-5 19-9 34 8 50 0 17-9 36 5 41 16"/>
+                  <path class="cake-side" d="M64 126c1 24 6 94 9 119 35 20 138 22 177-2l9-116c-30 20-157 21-195-1z"/>
+                  <path class="cake-icing" d="M65 131c12-12 21 5 31 1 11-5 15-15 25-8 12 9 19 10 29 1 9-8 20-5 27 3 8 9 18 7 29-1 13-9 19 7 31 8 10 1 20-9 41-4"/>
+                  <path class="cake-decoration" d="M91 164l14 18 14-18m27-1 14 19 14-20m27 1 15 18 14-20"/>
+                  <path class="cake-decoration" d="M99 213c15-13 25-12 39-2m24 3c15-14 26-13 40-3m18 2 15-12"/>
+                  <path class="cake-plate-doodle" d="M42 260c45 27 198 30 242-2 17 10 18 20 3 27-56 27-204 31-260 3-13-7-8-20 15-28z"/>
+                  <path class="cake-sparkle" d="M53 88l4-13 4 13 13 4-13 4-4 13-4-13-13-4zm205 20 3-10 4 10 10 4-10 3-4 10-3-10-10-3z"/>
+                </g>
+              </svg>
+            </div>
+            <p class="birthday-handwritten">Make a wish, my love.</p>
+            <button class="camera-button" id="birthday-music-button" type="button">♫ &nbsp; PLAY OUR BIRTHDAY SONG</button>
+          </section>
+        </div>
+        <section class="birthday-album">
+          <p class="eyebrow"><span>ALL OUR LITTLE MOMENTS</span><span class="eyebrow-line"></span><span>THE MEMORY LANE</span></p>
+          <div class="photo-gallery" id="birthday-photo-gallery"></div>
+        </section>
+      </div>
+    </section>
     <footer><span>MADE WITH LOVE & A LITTLE RACE FUEL</span><span>JOSEPH'S BIRTHDAY GP <i>·</i> <a href="admin.html">TEAM RADIO</a></span></footer>
     <aside class="preview-banner" id="preview-banner" hidden>
       <span>FULL UNLOCK PREVIEW — your real race progress is unchanged.</span>

@@ -59,6 +59,9 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .small-note { color: #647375; font: 8px var(--mono); letter-spacing: .1em; }
 .hero-art { align-self: stretch; position: relative; min-height: 380px; margin: 0 0 44px -2%; overflow: hidden; border: 1px solid rgba(77, 224, 197, .16); background: linear-gradient(135deg, rgba(12, 31, 32, .94), rgba(7, 13, 16, .86) 70%); box-shadow: inset 0 0 90px rgba(30, 218, 191, .045), 0 25px 85px #0008; }
 .hero-art:after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 40%, rgba(68, 208, 190, .05) 50%, transparent 58%); pointer-events: none; }
+.hero-background-photo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .43; filter: saturate(.72); }
+.hero-art:has(.hero-background-photo:not([hidden])) { background: linear-gradient(135deg, rgba(4, 12, 14, .48), rgba(4, 10, 12, .68)); }
+.hero-art:has(.hero-background-photo:not([hidden])):before { content: ""; position: absolute; z-index: 0; inset: 0; background: linear-gradient(90deg, rgba(3, 10, 12, .46), rgba(3, 10, 12, .08) 58%, rgba(3, 10, 12, .4)); }
 .hero-art-grid { position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(rgba(93, 159, 151, .17) 1px, transparent 1px), linear-gradient(90deg, rgba(93, 159, 151, .17) 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(90deg, transparent, black); }
 .hero-orbit { position: absolute; top: 10%; right: 12%; width: 360px; height: 360px; border: 1px solid rgba(77, 224, 197, .14); border-radius: 50%; }
 .orbit-two { top: 17%; right: 18%; width: 250px; height: 250px; border-color: rgba(232, 61, 73, .22); }
@@ -111,7 +114,7 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .reveal-copy blockquote { max-width: 680px; margin: 0 0 28px; font: 700 27px/1.35 var(--display); letter-spacing: .015em; }
 .letter-rule { display: flex; align-items: center; justify-content: space-between; padding-top: 17px; border-top: 1px solid var(--line); color: var(--teal); font: 8px var(--mono); letter-spacing: .13em; }
 .letter-copy { margin: 13px 0 0; color: #a4b3b0; font-size: 12px; line-height: 1.9; white-space: pre-wrap; }
-.letter-desk { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(110px, .7fr); align-items: center; gap: 14px; padding: 22px; overflow: hidden; border-right: 1px solid var(--line); border-bottom: 0; background-color: #241316; background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255, 227, 205, .045) 5px 6px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 227, 205, .05) 13px 14px), radial-gradient(ellipse at 50% 40%, #4b2024, #1d1014 75%); }
+.letter-desk { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(110px, .7fr); align-items: center; gap: 14px; padding: 22px; overflow: hidden; border-right: 1px solid var(--line); border-bottom: 0; background-color: #241316; background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255, 227, 205, .045) 5px 6px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 227, 205, .05) 13px 14px), radial-gradient(ellipse at 50% 40%, #4b2024, #1d1014 75%); transition: background .35s ease; }
 .letter-paper { position: relative; min-height: 350px; padding: 34px 28px 25px; border: 5px solid #e8d8ae; outline: 1px solid rgba(103, 70, 43, .55); outline-offset: -10px; background-color: #f0dfb8; background-image: radial-gradient(ellipse at 11% 18%, rgba(255, 255, 243, .83), transparent 42%), radial-gradient(ellipse at 90% 85%, rgba(185, 140, 89, .14), transparent 55%), repeating-linear-gradient(0deg, rgba(113, 78, 48, .035) 0 1px, transparent 1px 5px); box-shadow: 0 12px 28px #0008, inset 0 0 35px rgba(149, 103, 55, .12); color: #452c27; }
 .letter-paper:before, .letter-paper:after { content: ""; position: absolute; left: 0; right: 0; height: 13px; background: radial-gradient(circle at 7px 7px, #f8edcf 5px, transparent 5.7px) 0 0 / 14px 13px repeat-x; }
 .letter-paper:before { top: -8px; }.letter-paper:after { bottom: -8px; transform: rotate(180deg); }
@@ -131,6 +134,35 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .letter-photo-card:has(img[hidden]) { display: grid; min-height: 160px; place-content: center; text-align: center; }
 .letter-photo-card:has(img[hidden]) .letter-flower { display: block; color: #be7471; font-size: 48px; }
 .letter-flower { display: none; }
+.letter-desk[data-day="2"] { background-color: #2b2022; background-image: radial-gradient(ellipse at 20% 20%, #5b3a43, transparent 52%), repeating-linear-gradient(45deg, transparent 0 13px, rgba(238, 213, 189, .05) 13px 14px); }
+.letter-desk[data-day="2"] .letter-paper { border-color: #e7d6c6; background-color: #f4e9d8; background-image: radial-gradient(ellipse at 50% 0, #fffdf0, transparent 70%), repeating-linear-gradient(90deg, rgba(146, 115, 91, .08) 0 1px, transparent 1px 9px); }
+.letter-desk[data-day="2"] .letter-clip { display: none; }
+.letter-desk[data-day="2"] .letter-paper:before, .letter-desk[data-day="2"] .letter-paper:after { height: 18px; background: radial-gradient(circle at 9px 9px, transparent 7px, #d6bdad 7.5px, #f8edda 8.5px) 0 0 / 18px 18px repeat-x; }
+.letter-desk[data-day="2"] .letter-address { color: #854e51; font-size: 24px; }
+.letter-desk[data-day="3"] { background-color: #252624; background-image: radial-gradient(ellipse at 15% 15%, #68705c, transparent 48%), repeating-linear-gradient(35deg, transparent 0 8px, rgba(218, 218, 188, .08) 8px 9px); }
+.letter-desk[data-day="3"] .letter-paper { transform: rotate(-1deg); border: 1px solid #d5cfb6; background-color: #e8e4d3; background-image: repeating-linear-gradient(0deg, transparent 0 28px, rgba(91, 112, 99, .16) 28px 29px); }
+.letter-desk[data-day="3"] .letter-clip { display: none; }
+.letter-desk[data-day="3"] .letter-paper:before, .letter-desk[data-day="3"] .letter-paper:after { display: none; }
+.letter-desk[data-day="3"] .letter-address { color: #37594d; }
+.letter-desk[data-day="4"] { background-color: #332622; background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgba(218, 171, 126, .12) 4px 5px), repeating-linear-gradient(90deg, transparent 0 10px, rgba(218, 171, 126, .09) 10px 11px), radial-gradient(ellipse, #654332, #251a18); }
+.letter-desk[data-day="4"] .letter-paper { border-color: #b69067; background-color: #ead4ac; background-image: linear-gradient(100deg, rgba(116, 65, 45, .08), transparent 18% 82%, rgba(116, 65, 45, .08)); }
+.letter-desk[data-day="4"] .letter-clip { width: 96px; border-radius: 0 0 8px 8px; background: linear-gradient(#a74b43, #7d332e); }
+.letter-desk[data-day="4"] .letter-address { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; }
+.letter-desk[data-day="5"] { background-color: #33251d; background-image: radial-gradient(ellipse at 50% 10%, #765d3b, #261b17 72%); }
+.letter-desk[data-day="5"] .letter-paper { border: 1px solid #c1a978; background-color: #e9d6ad; background-image: repeating-linear-gradient(0deg, rgba(115, 82, 45, .05) 0 1px, transparent 1px 6px); box-shadow: 0 12px 28px #0008, inset 0 0 45px rgba(111, 70, 32, .2); }
+.letter-desk[data-day="5"] .letter-paper:before, .letter-desk[data-day="5"] .letter-paper:after { display: none; }
+.letter-desk[data-day="5"] .letter-clip { height: 37px; border-radius: 50% 50% 4px 4px; background: #d3b575; }
+.letter-desk[data-day="5"] .letter-address { font-size: 18px; }
+.letter-desk[data-day="6"] { background-color: #252124; background-image: linear-gradient(135deg, rgba(70, 70, 70, .35), transparent 55%), repeating-linear-gradient(35deg, transparent 0 15px, rgba(210, 204, 187, .08) 15px 16px); }
+.letter-desk[data-day="6"] .letter-paper { border: 1px solid #aaa79c; background-color: #efede4; background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(101, 100, 91, .16) 31px 32px); }
+.letter-desk[data-day="6"] .letter-paper:before, .letter-desk[data-day="6"] .letter-paper:after { display: none; }
+.letter-desk[data-day="6"] .letter-clip { background: linear-gradient(#bbb9b0, #85847d); }
+.letter-desk[data-day="6"] .letter-address { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
+.letter-desk[data-day="7"] { background-color: #25191b; background-image: radial-gradient(ellipse at 80% 10%, rgba(214, 176, 130, .2), transparent 48%), repeating-linear-gradient(45deg, transparent 0 8px, rgba(223, 190, 160, .08) 8px 9px); }
+.letter-desk[data-day="7"] .letter-paper { border: 6px double #c9ab7c; background-color: #f2e7cd; background-image: radial-gradient(ellipse at 50% 0, #fff9e8, transparent 75%); }
+.letter-desk[data-day="7"] .letter-clip { display: none; }
+.letter-desk[data-day="7"] .letter-paper:before, .letter-desk[data-day="7"] .letter-paper:after { height: 16px; background: radial-gradient(circle at 8px 8px, #f9edd4 5px, #d2b88b 5.7px, transparent 6.3px) 0 0 / 16px 16px repeat-x; }
+.letter-desk[data-day="7"] .letter-address { font-size: 25px; color: #8b433d; }
 .preview-link { display: inline-flex; align-items: center; padding-inline: 12px; margin-top: 0; }
 .preview-banner { position: fixed; z-index: 20; top: 12px; left: 50%; display: flex; align-items: center; gap: 16px; max-width: calc(100% - 24px); padding: 11px 15px; transform: translateX(-50%); border: 1px solid var(--teal); background: #091516f2; box-shadow: 0 8px 24px #0008; color: var(--cream); font: 9px var(--mono); }
 .preview-banner a { flex: 0 0 auto; color: var(--teal); }
@@ -181,6 +213,12 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .gift-box-ribbon { position: absolute; z-index: 3; left: 72px; bottom: 8px; width: 17px; height: 102px; border-inline: 2px solid #ffe6aa; background: #f3d37e; }
 .gift-box-bow { position: absolute; z-index: 4; left: 60px; bottom: 105px; width: 42px; height: 28px; border: 7px solid #ffe6aa; border-radius: 80% 10% 80% 10%; transform: rotate(-8deg); }
 .gift-card h2 { margin: 0 0 12px; color: var(--teal); font: 800 36px/1 var(--display); text-transform: uppercase; }
+.gift-card { border-color: color-mix(in srgb, var(--gift-team-color, var(--teal)) 65%, transparent); }
+.gift-card > .eyebrow span:first-child, .team-radio-message blockquote { color: var(--gift-team-color, var(--teal)); }
+.team-radio-message { width: 100%; margin-top: 21px; padding: 15px; border: 1px solid color-mix(in srgb, var(--gift-team-color, var(--teal)) 45%, transparent); background: rgba(0, 0, 0, .28); text-align: left; }
+.team-radio-message .eyebrow { justify-content: flex-start; font-size: 8px; }
+.team-radio-message blockquote { margin: 13px 0 0; font: 700 17px/1.35 var(--mono); }
+.team-radio-message audio { width: 100%; height: 34px; margin-top: 12px; accent-color: var(--gift-team-color, var(--teal)); }
 .gift-card > p:not(.eyebrow) { max-width: 340px; margin: 0; color: #d3dbd5; font: 500 20px/1.5 var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; }
 .gift-signoff { margin-top: 27px; color: #8da09e; font: 8px var(--mono); letter-spacing: .16em; }
 .gift-signoff span { color: var(--red); }
@@ -224,7 +262,16 @@ footer a { color: var(--teal); }
 .celebration-copy { max-width: 330px; margin-bottom: 25px; color: #a4b3b0; font-size: 12px; line-height: 1.8; }
 .music-status { min-height: 16px; margin: 10px 0 0; color: #829694; font: 8px var(--mono); }
 .birthday-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 420px; padding: 40px 24px; }
-.cake-art { position: relative; width: min(45%, 280px); height: 250px; margin-top: 90px; filter: drop-shadow(0 20px 18px #0008); }
+.cake-art { position: relative; width: min(48%, 310px); height: auto; margin-top: 52px; overflow: visible; color: #f2ead8; filter: drop-shadow(0 12px 10px #0007); }
+.cake-doodle-rays, .cake-sparkle { stroke: #f4ecda; stroke-width: 3; }
+.cake-flame { stroke: #e9ac57; stroke-width: 4; fill: rgba(235, 177, 82, .18); }
+.cake-candle { stroke: #f2ead8; stroke-width: 5; }
+.cake-candle-stripe { stroke: #e87a78; stroke-width: 4; }
+.cake-top-doodle, .cake-side, .cake-icing, .cake-plate-doodle, .cake-decoration { stroke: #f2ead8; stroke-width: 4; }
+.cake-side { fill: rgba(222, 209, 184, .12); }
+.cake-icing { stroke: #e7a3a0; stroke-width: 5; }
+.cake-decoration { stroke: #d5c7aa; stroke-width: 3; }
+.cake-plate-doodle { stroke: #b3d5ca; stroke-width: 3; }
 .cake-top { position: absolute; z-index: 2; left: 10%; right: 10%; bottom: 45%; height: 33px; border: 2px solid #ffc8a7; border-radius: 50%; background: #ffe0ba; }
 .cake-layer { position: absolute; left: 12%; right: 12%; height: 63px; border: 2px solid #f4a78c; background: repeating-linear-gradient(90deg, #d95c63 0 18px, #e87673 18px 36px); }
 .layer-one { bottom: 23%; border-radius: 8px 8px 20px 20px; }
@@ -255,6 +302,51 @@ footer a { color: var(--teal); }
 .gallery-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .gallery-photo:hover img { transform: scale(1.05); }
 .gallery-empty { grid-column: 1 / -1; padding: 28px; border: 1px dashed var(--line); color: #829694; font: 10px var(--mono); text-align: center; }
+.birthday-experience { position: fixed; z-index: 40; inset: 0; overflow: auto; background: #191416; color: #f2ecdd; }
+body.birthday-open { overflow: hidden; }
+.birthday-envelope-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #63383a 0, #321d22 36%, #171316 78%); transition: opacity .55s, transform .65s; }
+.birthday-envelope-screen > .eyebrow { justify-content: center; color: #e7cbaa; text-align: center; }
+.envelope-art { position: relative; width: min(440px, 85vw); height: min(310px, 63vw); min-height: 220px; margin: 65px auto 28px; perspective: 900px; }
+.envelope-back { position: absolute; z-index: 2; inset: 15% 0 0; border: 1px solid #d5bd98; background: linear-gradient(140deg, #ddc9a7, #ad8b70); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); box-shadow: 0 24px 75px #0009; }
+.envelope-back:before, .envelope-back:after { content: ""; position: absolute; inset: 0; background: #c7a888; }
+.envelope-back:before { clip-path: polygon(0 0, 50% 62%, 0 100%); }.envelope-back:after { clip-path: polygon(100% 0, 50% 62%, 100% 100%); background: #d3b797; }
+.envelope-letter { position: absolute; z-index: 1; left: 8%; right: 8%; top: 5%; height: 85%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 19px; border: 1px solid #d2c3a9; background: #f0e5cf; color: #563a37; box-shadow: 0 8px 35px #0006; transition: transform .7s ease; }
+.envelope-letter span { font: 9px var(--mono); letter-spacing: .18em; }
+.envelope-letter strong { color: #843f43; font: 700 clamp(38px, 8vw, 65px)/.8 var(--display); text-align: center; }
+.envelope-letter i { color: #7d5050; font: 600 25px var(--script); }
+.envelope-flap { position: absolute; z-index: 3; inset: 15% 0 auto; height: 52%; transform-origin: top center; clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(140deg, #e6d2b2, #c0a184); filter: drop-shadow(0 4px 5px #1c111166); transition: transform .65s ease; }
+.envelope-seal { position: absolute; z-index: 4; left: 50%; top: 48%; width: 58px; height: 58px; display: grid; place-items: center; transform: translate(-50%, -50%); border: 3px double #f1d8ab; border-radius: 50%; background: #9c3d46; color: #f7e6c6; font: 700 28px var(--script); box-shadow: 0 5px 15px #0007; transition: opacity .25s, transform .3s; }
+.envelope-opening { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.envelope-opening .envelope-flap { transform: rotateX(180deg); }
+.envelope-opening .envelope-letter { transform: translateY(-45%); }
+.envelope-opening .envelope-seal { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+.envelope-note { margin: 0 0 20px; color: #d4c0ac; font: 500 25px var(--script); text-align: center; }
+.envelope-open-button { min-width: 220px; }
+.birthday-full-page { min-height: 100vh; padding: 24px clamp(18px, 6vw, 90px) 55px; overflow-y: auto; background-color: #1b1719; background-image: radial-gradient(ellipse at 12% 25%, rgba(128, 79, 62, .2), transparent 40%), repeating-linear-gradient(45deg, transparent 0 14px, rgba(229, 209, 179, .035) 14px 15px); }
+.birthday-page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid rgba(234, 215, 187, .18); color: #c5b39a; font: 8px var(--mono); letter-spacing: .14em; }
+.birthday-page-header .text-button { color: #d8c6ae; }
+.birthday-welcome { max-width: 1080px; margin: 0 auto; padding: 65px 0 25px; text-align: center; }
+.birthday-welcome .eyebrow { justify-content: center; color: #d7b78d; }
+.birthday-welcome h1 { margin: 22px 0 17px; color: #f2e7d2; font-size: clamp(68px, 12vw, 148px); line-height: .78; }
+.birthday-welcome h1 em { color: #cf7770; }
+.birthday-welcome .title-period { color: #e6c183; }
+.birthday-welcome > p:last-child { color: #ccbba6; font: 500 25px var(--script); }
+.birthday-full-grid { max-width: 1040px; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(300px, 1.2fr); align-items: center; gap: clamp(22px, 7vw, 90px); margin: 15px auto 65px; padding: clamp(20px, 5vw, 55px); border: 1px solid rgba(219, 194, 160, .24); background: rgba(15, 13, 14, .6); box-shadow: 0 25px 85px #0005; }
+.birthday-photo-upload { display: flex; flex-direction: column; align-items: center; }
+.birthday-photo-upload > .eyebrow { justify-content: center; margin-bottom: 22px; color: #d8b98f; }
+.birthday-upload-frame { position: relative; width: min(100%, 310px); aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; border: 10px solid #e8dcc5; border-bottom-width: 37px; background: radial-gradient(ellipse, #3e3634, #1d1919); box-shadow: 0 14px 30px #0008; }
+.birthday-upload-frame img { width: 100%; height: 100%; object-fit: cover; }
+#birthday-photo-placeholder { color: #d7c8ad; font: 700 26px/1 var(--display); letter-spacing: .08em; text-align: center; }
+.birthday-frame-hat { position: absolute; top: 5px; right: 7px; color: #e7b45e; font-size: 30px; text-shadow: 0 0 15px #ffcf75; }
+.birthday-upload-button { margin-top: 20px; }
+.birthday-cake-note { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; }
+.birthday-cake-large { width: min(100%, 440px); padding: 10px; }
+.birthday-cake-large .cake-art { width: 100%; max-height: 420px; margin: 0; color: #ede5d7; }
+.birthday-handwritten { margin: -4px 0 18px; color: #dfc5a5; font: 600 32px var(--script); }
+.birthday-album { max-width: 1040px; margin: 0 auto; }
+.birthday-album > .eyebrow { justify-content: center; margin-bottom: 20px; color: #d8b98f; }
+.birthday-album .photo-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.birthday-upload-warning { max-width: 360px; color: #b7a999; font-size: 9px; line-height: 1.6; text-align: center; }
 .media-admin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .admin-media-card { min-width: 0; padding: 15px; border: 1px solid rgba(145, 177, 172, .13); background: rgba(5, 10, 12, .5); }
 .admin-media-card h3 { margin: 0 0 6px; color: var(--teal); font: 700 20px var(--display); }
@@ -354,7 +446,8 @@ footer a { color: var(--teal); }
   .celebration-heading { padding: 28px 20px 0; }
   .celebration-heading h2 { font-size: 64px; }
   .birthday-stage { min-height: 270px; gap: 12px; padding: 30px 10px; }
-  .cake-art { height: 190px; margin-top: 65px; }
+  .cake-art { height: auto; margin-top: 65px; }
+  .birthday-cake-large .cake-art { width: 100%; max-height: 270px; margin: 0; }
   .cake-layer { height: 47px; }
   .layer-two { height: 37px; }
   .cake-candles i { width: 7px; height: 31px; }
@@ -363,6 +456,18 @@ footer a { color: var(--teal); }
   .birthday-hat { transform: translateX(-50%) rotate(-9deg) scale(.8); }
   .gallery-heading { align-items: start; flex-direction: column; gap: 9px; margin-top: 42px; }
   .photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .birthday-page-header { align-items: flex-start; font-size: 6px; letter-spacing: .07em; }
+  .birthday-page-header .text-button { flex: 0 0 auto; font-size: 7px; }
+  .birthday-welcome { padding: 48px 0 16px; }
+  .birthday-welcome h1 { font-size: clamp(58px, 17vw, 88px); }
+  .birthday-welcome .eyebrow { gap: 6px; font-size: 7px; }
+  .birthday-welcome > p:last-child { font-size: 21px; }
+  .birthday-full-grid { grid-template-columns: 1fr; gap: 35px; margin-bottom: 45px; padding: 20px 14px; }
+  .birthday-photo-upload > .eyebrow, .birthday-album > .eyebrow { gap: 7px; font-size: 7px; }
+  .birthday-upload-frame { width: min(78%, 280px); }
+  .birthday-cake-large { width: min(88%, 330px); }
+  .birthday-handwritten { font-size: 27px; }
+  .birthday-album .photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   footer { min-height: 72px; font-size: 6px; letter-spacing: .07em; gap: 8px; }
   .admin-hero { padding-top: 50px; }
   .admin-card { padding: 17px; }

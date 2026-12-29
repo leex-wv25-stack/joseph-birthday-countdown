@@ -8,7 +8,9 @@ const TEAM_COLORS = [
 ];
 const RACE_YEAR = 2027;
 const STORAGE_KEY = "joseph-birthday-gp-progress-v1";
-const previewMode = new URLSearchParams(window.location.search).get("preview") === "unlock";
+const previewType = new URLSearchParams(window.location.search).get("preview");
+const previewMode = previewType === "unlock" || previewType === "birthday";
+const birthdayPreviewMode = previewType === "birthday";
 const PREVIEW_PROGRESS = {
   year: String(RACE_YEAR),
   checkedIn: [1, 2, 3, 4, 5, 6, 7],
@@ -24,12 +26,13 @@ const EMPTY_CONTENT = {
   }))
 };
 let content = structuredClone(EMPTY_CONTENT);
-let celebrationMedia = { portrait: null, gallery: [], music: null };
+let celebrationMedia = { portrait: null, gallery: [], music: null, hero: null, selfies: [] };
 let supabase = null;
 let selectedDay = null;
 let giftTrigger = null;
 let toastTimer;
 let activeCameraCleanup = null;
+let birthdayDismissed = false;
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -41,32 +44,49 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function publicMediaUrl(path) {
-  return supabase.storage.from("birthday-media").getPublicUrl(path).data.publicUrl;
+function publicMediaUrl(path, bucket = "birthday-media") {
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
-async function listPublicMedia(prefix) {
-  const { data, error } = await supabase.storage.from("birthday-media").list(prefix, {
+async function listPublicMedia(prefix, bucket = "birthday-media") {
+  const { data, error } = await supabase.storage.from(bucket).list(prefix, {
     limit: 100,
     sortBy: { column: "created_at", order: "desc" }
   });
   if (error) throw error;
   return (data || [])
     .filter((item) => item.id)
-    .map((item) => ({ name: item.name, url: publicMediaUrl(`${prefix}/${item.name}`) }));
+    .map((item) => ({ name: item.name, url: publicMediaUrl(`${prefix}/${item.name}`, bucket) }));
 }
 
 async function loadCelebrationMedia() {
-  const [portrait, gallery, music] = await Promise.all([
+  const [portrait, gallery, music, hero, selfies] = await Promise.all([
     listPublicMedia("portrait"),
     listPublicMedia("gallery"),
-    listPublicMedia("music")
+    listPublicMedia("music"),
+    listPublicMedia("hero"),
+    listPublicMedia("uploads", "birthday-selfies")
   ]);
-  celebrationMedia = { portrait: portrait[0] || null, gallery, music: music[0] || null };
+  celebrationMedia = {
+    portrait: portrait[0] || null,
+    gallery,
+    music: music[0] || null,
+    hero: hero[0] || null,
+    selfies
+  };
   renderCelebrationMedia();
 }
 
 function renderCelebrationMedia() {
+  const heroPhoto = $("#hero-background-photo");
+  if (celebrationMedia.hero) {
+    heroPhoto.src = celebrationMedia.hero.url;
+    heroPhoto.hidden = false;
+  } else {
+    heroPhoto.removeAttribute("src");
+    heroPhoto.hidden = true;
+  }
+
   const portrait = $("#celebration-portrait");
   const placeholder = $("#portrait-placeholder");
   if (celebrationMedia.portrait) {
@@ -100,6 +120,8 @@ function renderCelebrationMedia() {
   }
 
   renderLetterPhoto();
+  renderBirthdayAlbum();
+  if (celebrationMedia.selfies[0]) showBirthdaySelfie(celebrationMedia.selfies[0].url);
 
   const audio = $("#background-music");
   const musicButton = $("#celebration-music");
@@ -113,6 +135,36 @@ function renderCelebrationMedia() {
     musicButton.disabled = false;
     musicStatus.textContent = "Birthday music will play here when a song is uploaded.";
   }
+}
+
+function renderBirthdayAlbum() {
+  const album = $("#birthday-photo-gallery");
+  album.replaceChildren();
+  const photos = [...celebrationMedia.gallery, ...celebrationMedia.selfies];
+  if (!photos.length) {
+    const empty = document.createElement("p");
+    empty.className = "gallery-empty";
+    empty.textContent = "The memory lane is waiting for its first photos.";
+    album.append(empty);
+    return;
+  }
+  photos.forEach((photo, index) => {
+    const card = document.createElement("figure");
+    card.className = "gallery-photo";
+    const image = document.createElement("img");
+    image.src = photo.url;
+    image.alt = `Birthday memory ${index + 1}`;
+    image.loading = "lazy";
+    card.append(image);
+    album.append(card);
+  });
+}
+
+function showBirthdaySelfie(url) {
+  const image = $("#birthday-selfie");
+  image.src = url;
+  image.hidden = false;
+  $("#birthday-photo-placeholder").hidden = true;
 }
 
 function renderLetterPhoto() {
@@ -179,7 +231,7 @@ async function loadCloudContent() {
       content.questions[row.question_number - 1] = { question: row.prompt || "" };
     }
     try {
-      const { data: gifts, error } = await supabase.from("car_gifts").select("car_number,gift_title,gift_description").order("car_number");
+      const { data: gifts, error } = await supabase.from("car_gifts").select("car_number,gift_title,gift_description,radio_message,radio_path").order("car_number");
       if (error) throw error;
       for (const row of gifts) content.gifts[row.car_number - 1] = row;
     } catch (error) {
@@ -289,7 +341,19 @@ function renderGarage() {
 function openGift(carNumber) {
   const gift = content.gifts[carNumber - 1] || {};
   giftTrigger = document.activeElement;
+  $("#gift-reveal").style.setProperty("--gift-team-color", TEAM_COLORS[carNumber - 1]);
   $("#gift-car-label").textContent = `CAR ${String(carNumber).padStart(2, "0")} / ${TEAM_NAMES[carNumber - 1]}`;
+  $("#gift-radio-team").textContent = `${TEAM_NAMES[carNumber - 1]} TEAM RADIO`;
+  $("#gift-radio-message").textContent = gift.radio_message || "Team radio is quiet for now. Add a message in your private editor.";
+  const radioAudio = $("#gift-radio-audio");
+  if (gift.radio_path && supabase) {
+    radioAudio.src = publicMediaUrl(gift.radio_path);
+    radioAudio.hidden = false;
+  } else {
+    radioAudio.pause();
+    radioAudio.removeAttribute("src");
+    radioAudio.hidden = true;
+  }
   $("#gift-title").textContent = gift.gift_title || "A surprise for you";
   $("#gift-description").textContent = gift.gift_description || "Your gift details will appear here. I can't wait for you to open it.";
   $("#gift-reveal").hidden = false;
@@ -318,6 +382,7 @@ function renderReveal(day) {
   const quote = $("#daily-quote");
   const letter = $("#daily-letter");
   const unlock = $("#car-unlock");
+  document.querySelector(".letter-desk").dataset.day = String(day);
   if (checkedIn) {
     quote.textContent = data.quote || "A little quote from your favourite person will be here soon.";
     letter.textContent = data.letter || "Your letter for today will appear here soon.";
@@ -540,6 +605,71 @@ function nextBirthday() {
   return { year: targetYear, time };
 }
 
+function currentBirthdayIsToday() {
+  if (birthdayPreviewMode) return true;
+  const { month, day } = kualaLumpurDateParts();
+  return month === 1 && day === 7;
+}
+
+function openBirthdayExperience() {
+  if (birthdayDismissed || !$("#birthday-experience").hidden) return;
+  $("#birthday-experience").hidden = false;
+  $("#birthday-envelope-screen").hidden = false;
+  $("#birthday-envelope-screen").classList.remove("envelope-opening");
+  $("#birthday-full-page").hidden = true;
+  document.body.classList.add("birthday-open");
+  $("#open-birthday-letter").focus();
+}
+
+function closeBirthdayExperience() {
+  $("#birthday-experience").hidden = true;
+  document.body.classList.remove("birthday-open");
+  birthdayDismissed = true;
+}
+
+function enterBirthdayPage() {
+  const envelope = $("#birthday-envelope-screen");
+  envelope.classList.add("envelope-opening");
+  window.setTimeout(() => {
+    envelope.hidden = true;
+    $("#birthday-full-page").hidden = false;
+    $("#close-birthday-page").focus();
+    $("#birthday-full-page").scrollTop = 0;
+  }, 650);
+}
+
+async function uploadBirthdaySelfie(file) {
+  const status = $("#birthday-upload-status");
+  if (!supabase) {
+    status.textContent = "Birthday photo upload is not configured yet.";
+    return;
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+    status.textContent = "Choose a JPG, PNG or WebP image up to 8 MB.";
+    return;
+  }
+  status.textContent = "Uploading your birthday photo…";
+  const filename = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || "birthday-photo";
+  const path = `uploads/${crypto.randomUUID()}-${filename}`;
+  const { error } = await supabase.storage.from("birthday-selfies").upload(path, file, {
+    cacheControl: "3600", contentType: file.type, upsert: false
+  });
+  if (error) {
+    console.error("Could not upload the birthday photo.", error);
+    status.textContent = error.message || "Photo upload failed. Please try again.";
+    return;
+  }
+  const url = supabase.storage.from("birthday-selfies").getPublicUrl(path).data.publicUrl;
+  status.textContent = "Uploaded publicly. Thank you for sharing your birthday moment!";
+  showBirthdaySelfie(url);
+  try {
+    celebrationMedia.selfies = await listPublicMedia("uploads", "birthday-selfies");
+    renderBirthdayAlbum();
+  } catch (listError) {
+    console.error("Could not refresh the public birthday album.", listError);
+  }
+}
+
 function updateCountdown() {
   const now = Date.now();
   const target = nextBirthday();
@@ -580,11 +710,26 @@ $("#celebration-music").addEventListener("click", async () => {
   }
 });
 
+$("#birthday-music-button").addEventListener("click", () => $("#celebration-music").click());
+$("#open-birthday-letter").addEventListener("click", enterBirthdayPage);
+$("#close-birthday-page").addEventListener("click", closeBirthdayExperience);
+$("#birthday-photo-upload").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    await uploadBirthdaySelfie(file);
+  } catch (error) {
+    console.error("Birthday photo upload failed.", error);
+    $("#birthday-upload-status").textContent = error.message || "Photo upload failed. Please try again.";
+  }
+});
 $("#close-gift").addEventListener("click", closeGift);
 $("#gift-reveal").addEventListener("click", (event) => {
   if (event.target === $("#gift-reveal")) closeGift();
 });
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !$("#birthday-experience").hidden) closeBirthdayExperience();
   if (event.key === "Escape" && !$("#gift-reveal").hidden) closeGift();
 });
 
@@ -598,17 +743,19 @@ window.addEventListener("pagehide", () => activeCameraCleanup?.());
 
 document.querySelectorAll(".year-label").forEach((label) => { label.textContent = String(nextBirthday().year); });
 if (previewMode) $("#preview-banner").hidden = false;
+if (currentBirthdayIsToday()) openBirthdayExperience();
 updateCountdown();
 renderDays();
 renderGarage();
 loadCloudContent();
 if (previewMode) {
   window.addEventListener("load", () => {
-    document.querySelector("#celebration").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!birthdayPreviewMode) document.querySelector("#celebration").scrollIntoView({ behavior: "smooth", block: "start" });
   }, { once: true });
 }
 setInterval(updateCountdown, 1000);
 setInterval(() => {
+  if (currentBirthdayIsToday()) openBirthdayExperience();
   const date = new Date().toDateString();
   if (date !== window.lastRenderedDate) {
     window.lastRenderedDate = date;

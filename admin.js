@@ -6,8 +6,10 @@ const IMAGE_LIMIT = 8 * 1024 * 1024;
 const AUDIO_LIMIT = 20 * 1024 * 1024;
 const $ = (selector) => document.querySelector(selector);
 let supabase;
-let mediaFiles = { portrait: [], gallery: [], music: [] };
+let mediaFiles = { portrait: [], gallery: [], music: [], hero: [] };
 let mediaUploadsReady = false;
+let radioUploadsReady = false;
+let radioPaths = new Map();
 
 function message(element, text, isError = false) {
   element.textContent = text;
@@ -52,6 +54,8 @@ function setupEditor(days, questions, gifts) {
       <div class="admin-form-grid">
         <div class="admin-field full"><label for="gift-title-${carNumber}">GIFT TITLE</label><input id="gift-title-${carNumber}" type="text" maxlength="100" value="${escapeAttribute(gift.gift_title || "")}" placeholder="Give this present a name"></div>
         <div class="admin-field full"><label for="gift-description-${carNumber}">GIFT DETAILS / MESSAGE</label><textarea id="gift-description-${carNumber}" maxlength="1500" placeholder="Describe the surprise or write a little message…">${escapeHtml(gift.gift_description || "")}</textarea></div>
+        <div class="admin-field full"><label for="radio-message-${carNumber}">TEAM RADIO MESSAGE</label><textarea id="radio-message-${carNumber}" maxlength="1000" placeholder="Write an original radio-style message for ${escapeAttribute(gift.team_name || `CAR ${carNumber}`)}…">${escapeHtml(gift.radio_message || "")}</textarea></div>
+        <div class="admin-field full"><label for="radio-audio-${carNumber}">YOUR RECORDED RADIO CLIP (MP3, UP TO 20 MB)</label><div class="admin-actions"><label class="camera-button file-picker" for="radio-audio-${carNumber}">UPLOAD VOICE CLIP</label><input id="radio-audio-${carNumber}" class="visually-hidden radio-audio-upload" data-car="${carNumber}" type="file" accept="audio/mpeg,.mp3">${gift.radio_path ? `<audio class="radio-audio-preview" controls preload="none" src="${escapeAttribute(mediaUrl(gift.radio_path))}"></audio><button class="secondary-button radio-remove" type="button" data-car="${carNumber}">REMOVE CLIP</button>` : `<span class="admin-help">No voice clip uploaded yet.</span>`}</div></div>
       </div>
     </article>`;
   }).join("");
@@ -114,11 +118,13 @@ async function refreshMediaEditor() {
   mediaFiles = {
     portrait: await listMedia("portrait"),
     gallery: await listMedia("gallery"),
-    music: await listMedia("music")
+    music: await listMedia("music"),
+    hero: await listMedia("hero")
   };
   renderMediaPreview($("#portrait-preview"), mediaFiles.portrait, "portrait");
   renderMediaPreview($("#gallery-preview"), mediaFiles.gallery, "gallery");
   renderMediaPreview($("#music-preview"), mediaFiles.music, "music");
+  renderMediaPreview($("#hero-preview"), mediaFiles.hero, "hero");
 }
 
 async function uploadMedia(file, prefix, kind) {
@@ -139,8 +145,8 @@ async function uploadMedia(file, prefix, kind) {
   });
   if (error) throw error;
 
-  const previous = mediaFiles[kind];
-  if ((kind === "portrait" || kind === "music") && previous.length) {
+  const previous = mediaFiles[kind] || [];
+  if (["portrait", "music", "hero"].includes(kind) && previous.length) {
     const { error: removeError } = await supabase.storage.from(MEDIA_BUCKET).remove(previous.map((item) => item.path));
     if (removeError) throw removeError;
   }
@@ -166,7 +172,8 @@ function setupMediaUploads() {
   const controls = [
     { selector: "#portrait-upload", prefix: "portrait", kind: "portrait" },
     { selector: "#gallery-upload", prefix: "gallery", kind: "gallery" },
-    { selector: "#music-upload", prefix: "music", kind: "music" }
+    { selector: "#music-upload", prefix: "music", kind: "music" },
+    { selector: "#hero-upload", prefix: "hero", kind: "hero" }
   ];
   for (const control of controls) {
     const input = $(control.selector);
@@ -196,6 +203,81 @@ function setupMediaUploads() {
   }
 }
 
+function setupRadioUploads() {
+  if (radioUploadsReady) return;
+  const giftEditor = $("#gift-editor");
+  giftEditor.addEventListener("change", async (event) => {
+    const input = event.target.closest(".radio-audio-upload");
+    if (!input) return;
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      const carNumber = Number(input.dataset.car);
+      if (file.type !== "audio/mpeg" || file.size > AUDIO_LIMIT) {
+        message($("#publish-message"), "Radio clips must be MP3 files no larger than 20 MB.", true);
+        return;
+      }
+      const status = $("#publish-message");
+      status.classList.remove("error");
+      message(status, `Uploading the car ${carNumber} radio clip…`);
+      input.disabled = true;
+      try {
+        const name = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || "radio.mp3";
+        const path = `radio/car-${String(carNumber).padStart(2, "0")}-${crypto.randomUUID()}-${name}`;
+        const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
+          cacheControl: "3600", contentType: file.type, upsert: false
+        });
+        if (error) throw error;
+        const previousPath = radioPaths.get(carNumber);
+        const { error: saveError } = await supabase.from("car_gifts").upsert({
+          car_number: carNumber,
+          available_on: dayDate(carUnlockDay(carNumber)),
+          radio_path: path
+        }, { onConflict: "car_number" });
+        if (saveError) throw saveError;
+        radioPaths.set(carNumber, path);
+        if (previousPath) {
+          const { error: removeError } = await supabase.storage.from(MEDIA_BUCKET).remove([previousPath]);
+          if (removeError) throw removeError;
+        }
+        message(status, `Car ${carNumber} radio clip saved.`);
+        await loadEditor();
+      } catch (error) {
+        console.error("Could not save this team radio clip.", error);
+        message(status, error.message || "Could not upload the radio clip.", true);
+      } finally {
+        input.disabled = false;
+      }
+  });
+  giftEditor.addEventListener("click", async (event) => {
+    const button = event.target.closest(".radio-remove");
+    if (!button) return;
+      const carNumber = Number(button.dataset.car);
+      const radioPath = radioPaths.get(carNumber);
+      if (!radioPath) return;
+      const status = $("#publish-message");
+      status.classList.remove("error");
+      message(status, `Removing car ${carNumber} radio clip…`);
+      try {
+        const { error } = await supabase.storage.from(MEDIA_BUCKET).remove([radioPath]);
+        if (error) throw error;
+        const { error: saveError } = await supabase.from("car_gifts").upsert({
+          car_number: carNumber,
+          available_on: dayDate(carUnlockDay(carNumber)),
+          radio_path: null
+        }, { onConflict: "car_number" });
+        if (saveError) throw saveError;
+        radioPaths.delete(carNumber);
+        message(status, `Car ${carNumber} radio clip removed.`);
+        await loadEditor();
+      } catch (error) {
+        console.error("Could not remove this team radio clip.", error);
+        message(status, error.message || "Could not remove the radio clip.", true);
+      }
+  });
+  radioUploadsReady = true;
+}
+
 async function loadEditor() {
   const [daysResult, questionsResult] = await Promise.all([
     supabase.from("day_content").select("*").order("day_number"),
@@ -208,7 +290,9 @@ async function loadEditor() {
   const giftsResult = await supabase.from("car_gifts").select("*").order("car_number");
   if (giftsResult.error) giftSetupError = giftsResult.error;
   else gifts = giftsResult.data;
+  radioPaths = new Map(gifts.map((gift) => [gift.car_number, gift.radio_path]).filter(([, path]) => path));
   setupEditor(daysResult.data, questionsResult.data, gifts);
+  setupRadioUploads();
   $("#login-card").hidden = true;
   $("#editor-card").hidden = false;
   if (giftSetupError) {
@@ -242,11 +326,17 @@ async function publish() {
     available_on: dayDate(7),
     prompt: $(`#question-${questionNumber}`).value.trim()
   }));
+  const { data: existingGifts, error: existingGiftsError } = await supabase
+    .from("car_gifts").select("car_number,radio_path");
+  if (existingGiftsError) throw existingGiftsError;
+  const giftsByCar = new Map(existingGifts.map((gift) => [gift.car_number, gift]));
   const gifts = CARS.map((carNumber) => ({
     car_number: carNumber,
     available_on: dayDate(carUnlockDay(carNumber)),
     gift_title: $(`#gift-title-${carNumber}`).value.trim(),
-    gift_description: $(`#gift-description-${carNumber}`).value.trim()
+    gift_description: $(`#gift-description-${carNumber}`).value.trim(),
+    radio_message: $(`#radio-message-${carNumber}`).value.trim(),
+    radio_path: giftsByCar.get(carNumber)?.radio_path || null
   }));
   const dayResult = await supabase.from("day_content").upsert(days, { onConflict: "day_number" });
   if (dayResult.error) throw dayResult.error;
