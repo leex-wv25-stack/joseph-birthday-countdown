@@ -9,7 +9,7 @@
     <title>JOSEPH / THE BIRTHDAY GRAND PRIX</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Caveat:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="config.js"></script>
     <script type="module" src="app.js"></script>
@@ -103,12 +103,20 @@
           <button class="text-button" id="close-reveal" type="button">CLOSE <span>×</span></button>
         </div>
         <div class="reveal-card">
-          <div class="reveal-copy">
-            <p class="quote-mark">“</p>
-            <blockquote id="daily-quote">Your quote will appear here.</blockquote>
-            <div class="letter-rule"><span>LETTER FROM YOUR GIRLFRIEND</span><span>♥</span></div>
-            <p class="letter-copy" id="daily-letter">Your letter will appear here.</p>
-            <div class="car-unlock" id="car-unlock"></div>
+          <div class="reveal-copy letter-desk">
+            <article class="letter-paper">
+              <div class="letter-clip" aria-hidden="true"></div>
+              <div class="letter-address"><span>TO: JOSEPH</span><span>FROM: YOUR LOVE</span></div>
+              <blockquote class="daily-quote" id="daily-quote">Your quote will appear here.</blockquote>
+              <p class="letter-copy" id="daily-letter">Your letter will appear here.</p>
+              <p class="letter-signature">With love, always <span>♥</span></p>
+              <div class="car-unlock" id="car-unlock"></div>
+            </article>
+            <figure class="letter-photo-card" id="letter-photo-card">
+              <span class="letter-flower" aria-hidden="true">✿</span>
+              <img id="letter-photo" alt="A favorite memory together" hidden>
+              <figcaption id="letter-photo-caption">A LITTLE MEMORY</figcaption>
+            </figure>
           </div>
           <div class="checkin-panel" id="checkin-panel"></div>
         </div>
@@ -160,6 +168,10 @@
       </section>
     </main>
     <footer><span>MADE WITH LOVE & A LITTLE RACE FUEL</span><span>JOSEPH'S BIRTHDAY GP <i>·</i> <a href="admin.html">TEAM RADIO</a></span></footer>
+    <aside class="preview-banner" id="preview-banner" hidden>
+      <span>FULL UNLOCK PREVIEW — your real race progress is unchanged.</span>
+      <a href="index.html">EXIT PREVIEW ×</a>
+    </aside>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

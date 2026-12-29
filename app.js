@@ -8,6 +8,12 @@ const TEAM_COLORS = [
 ];
 const RACE_YEAR = 2027;
 const STORAGE_KEY = "joseph-birthday-gp-progress-v1";
+const previewMode = new URLSearchParams(window.location.search).get("preview") === "unlock";
+const PREVIEW_PROGRESS = {
+  year: String(RACE_YEAR),
+  checkedIn: [1, 2, 3, 4, 5, 6, 7],
+  answers: [true, true, true]
+};
 const EMPTY_CONTENT = {
   days: Array.from({ length: 7 }, () => ({ quote: "", letter: "" })),
   questions: Array.from({ length: 3 }, () => ({ question: "", answers: [] }))
@@ -87,6 +93,8 @@ function renderCelebrationMedia() {
     });
   }
 
+  renderLetterPhoto();
+
   const audio = $("#background-music");
   const musicButton = $("#celebration-music");
   const musicStatus = $("#music-status");
@@ -99,6 +107,25 @@ function renderCelebrationMedia() {
     musicButton.disabled = false;
     musicStatus.textContent = "Birthday music will play here when a song is uploaded.";
   }
+}
+
+function renderLetterPhoto() {
+  const image = $("#letter-photo");
+  const caption = $("#letter-photo-caption");
+  const photo = celebrationMedia.portrait || celebrationMedia.gallery[0];
+  if (photo) {
+    image.src = photo.url;
+    image.hidden = false;
+    caption.textContent = "ONE OF MY FAVORITE MEMORIES";
+  } else {
+    image.removeAttribute("src");
+    image.hidden = true;
+    caption.textContent = "ADD A PHOTO IN TEAM RADIO";
+  }
+}
+
+function displayProgress() {
+  return previewMode ? PREVIEW_PROGRESS : currentProgress();
 }
 
 function currentProgress() {
@@ -195,8 +222,8 @@ function carsEarnedThroughDay(day, progress) {
 }
 
 function renderDays() {
-  const available = availableDays();
-  const progress = currentProgress();
+  const available = previewMode ? 7 : availableDays();
+  const progress = displayProgress();
   const grid = $("#day-grid");
   grid.innerHTML = "";
   for (let day = 1; day <= 7; day++) {
@@ -220,7 +247,7 @@ function renderDays() {
 }
 
 function renderGarage() {
-  const progress = currentProgress();
+  const progress = displayProgress();
   const unlocked = carsEarned(progress);
   $("#celebration").hidden = unlocked < 11;
   $("#garage-progress").textContent = `${String(unlocked).padStart(2, "0")} / 11`;
@@ -250,7 +277,7 @@ function openDay(day) {
 }
 
 function renderReveal(day) {
-  const progress = currentProgress();
+  const progress = displayProgress();
   const checkedIn = progress.checkedIn.includes(day);
   const data = content.days[day - 1] || { quote: "", letter: "" };
   const quote = $("#daily-quote");
@@ -291,14 +318,14 @@ function renderCheckin(day, checkedIn) {
       <span class="checkin-title">STAGE ${String(day).padStart(2, "0")} / COMPLETE</span>
       <h3>You're racing<br>with my heart.</h3>
       <p>Your surprise is unlocked. Come back tomorrow for the next stop, 宝贝.</p>
-      <span class="unlocked-tag">GARAGE STATUS <strong>${String(carsEarned(currentProgress())).padStart(2, "0")} / 11 CARS</strong></span>`;
+      <span class="unlocked-tag">GARAGE STATUS <strong>${String(carsEarned(displayProgress())).padStart(2, "0")} / 11 CARS</strong></span>`;
     return;
   }
   renderFinalQuiz(panel);
 }
 
 function renderFinalQuiz(panel) {
-  const progress = currentProgress();
+  const progress = displayProgress();
   const completed = progress.answers.filter(Boolean).length;
   if (completed === 3) {
     panel.innerHTML = `
@@ -334,6 +361,10 @@ function escapeHtml(text) {
 }
 
 async function submitFinalAnswer(index) {
+  if (previewMode) {
+    showToast("This is a preview. Your real race progress is unchanged.");
+    return;
+  }
   const answer = $("#final-answer").value;
   if (!content.questions[index]?.question) {
     showToast("The final-day questions aren't published yet. Check back soon.");
@@ -375,6 +406,10 @@ async function submitFinalAnswer(index) {
 }
 
 function completeCheckin(day) {
+  if (previewMode) {
+    showToast("This is a preview. Your real race progress is unchanged.");
+    return;
+  }
   activeCameraCleanup?.();
   const progress = currentProgress();
   if (!progress.checkedIn.includes(day)) progress.checkedIn.push(day);
@@ -536,10 +571,16 @@ $("#close-reveal").addEventListener("click", () => {
 window.addEventListener("pagehide", () => activeCameraCleanup?.());
 
 document.querySelectorAll(".year-label").forEach((label) => { label.textContent = String(nextBirthday().year); });
+if (previewMode) $("#preview-banner").hidden = false;
 updateCountdown();
 renderDays();
 renderGarage();
 loadCloudContent();
+if (previewMode) {
+  window.addEventListener("load", () => {
+    document.querySelector("#celebration").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, { once: true });
+}
 setInterval(updateCountdown, 1000);
 setInterval(() => {
   const date = new Date().toDateString();

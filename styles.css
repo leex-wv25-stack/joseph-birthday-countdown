@@ -12,6 +12,8 @@
   --mono: "DM Mono", monospace;
   --display: "Barlow Condensed", Impact, sans-serif;
   --body: "Manrope", sans-serif;
+  --letter: "Cormorant Garamond", Georgia, serif;
+  --script: "Caveat", cursive;
 }
 
 * { box-sizing: border-box; }
@@ -109,6 +111,29 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .reveal-copy blockquote { max-width: 680px; margin: 0 0 28px; font: 700 27px/1.35 var(--display); letter-spacing: .015em; }
 .letter-rule { display: flex; align-items: center; justify-content: space-between; padding-top: 17px; border-top: 1px solid var(--line); color: var(--teal); font: 8px var(--mono); letter-spacing: .13em; }
 .letter-copy { margin: 13px 0 0; color: #a4b3b0; font-size: 12px; line-height: 1.9; white-space: pre-wrap; }
+.letter-desk { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(110px, .7fr); align-items: center; gap: 14px; padding: 22px; overflow: hidden; border-right: 1px solid var(--line); border-bottom: 0; background-color: #241316; background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255, 227, 205, .045) 5px 6px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 227, 205, .05) 13px 14px), radial-gradient(ellipse at 50% 40%, #4b2024, #1d1014 75%); }
+.letter-paper { position: relative; min-height: 350px; padding: 34px 28px 25px; border: 5px solid #e8d8ae; outline: 1px solid rgba(103, 70, 43, .55); outline-offset: -10px; background-color: #f0dfb8; background-image: radial-gradient(ellipse at 11% 18%, rgba(255, 255, 243, .83), transparent 42%), radial-gradient(ellipse at 90% 85%, rgba(185, 140, 89, .14), transparent 55%), repeating-linear-gradient(0deg, rgba(113, 78, 48, .035) 0 1px, transparent 1px 5px); box-shadow: 0 12px 28px #0008, inset 0 0 35px rgba(149, 103, 55, .12); color: #452c27; }
+.letter-paper:before, .letter-paper:after { content: ""; position: absolute; left: 0; right: 0; height: 13px; background: radial-gradient(circle at 7px 7px, #f8edcf 5px, transparent 5.7px) 0 0 / 14px 13px repeat-x; }
+.letter-paper:before { top: -8px; }.letter-paper:after { bottom: -8px; transform: rotate(180deg); }
+.letter-clip { position: absolute; z-index: 1; top: -22px; left: 50%; width: 82px; height: 26px; transform: translateX(-50%); border: 2px solid #b69b5d; border-radius: 6px 6px 12px 12px; background: linear-gradient(180deg, #eee0b4, #c2a86c); box-shadow: 0 3px 4px #39251988; }
+.letter-address { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 13px; border-bottom: 1px solid rgba(113, 74, 46, .22); color: #5a332f; font: 600 21px/1 var(--script); }
+.daily-quote { margin: 16px 0 11px !important; color: #56342b; font: 600 22px/1.1 var(--letter) !important; }
+.letter-copy { margin: 0; color: #4a342d; font: 500 18px/1.23 var(--letter); white-space: pre-wrap; }
+.letter-signature { margin: 15px 0 0; color: #673f39; font: 600 24px/1 var(--script); text-align: right; }
+.letter-signature span { color: #a7444d; }
+.letter-desk .car-unlock { margin-top: 16px; }
+.letter-desk .unlocked-tag { padding: 6px 8px; border-color: rgba(107, 71, 48, .35); color: #755047; font-size: 7px; }
+.letter-desk .unlocked-tag strong { color: #4b332e; font-size: 10px; }
+.letter-photo-card { position: relative; margin: 0; padding: 8px 8px 28px; transform: rotate(3deg); background: #f3ead6; box-shadow: 0 13px 25px #0009; }
+.letter-photo-card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: linear-gradient(135deg, #d6c18d, #9e6d55); }
+.letter-photo-card figcaption { position: absolute; right: 4px; bottom: 8px; left: 4px; color: #654540; font: 500 14px/1 var(--script); text-align: center; }
+.letter-photo-card:has(img[hidden]) img { display: none; }
+.letter-photo-card:has(img[hidden]) { display: grid; min-height: 160px; place-content: center; text-align: center; }
+.letter-photo-card:has(img[hidden]) .letter-flower { display: block; color: #be7471; font-size: 48px; }
+.letter-flower { display: none; }
+.preview-link { display: inline-flex; align-items: center; padding-inline: 12px; margin-top: 0; }
+.preview-banner { position: fixed; z-index: 20; top: 12px; left: 50%; display: flex; align-items: center; gap: 16px; max-width: calc(100% - 24px); padding: 11px 15px; transform: translateX(-50%); border: 1px solid var(--teal); background: #091516f2; box-shadow: 0 8px 24px #0008; color: var(--cream); font: 9px var(--mono); }
+.preview-banner a { flex: 0 0 auto; color: var(--teal); }
 .car-unlock { margin-top: 22px; }
 .checkin-panel { display: flex; flex-direction: column; justify-content: center; padding: 30px; background: rgba(3, 8, 10, .45); }
 .checkin-title { color: var(--teal); font: 9px var(--mono); letter-spacing: .16em; }
@@ -245,6 +270,7 @@ footer a { color: var(--teal); }
   .garage-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .reveal-card { grid-template-columns: 1fr; }
   .reveal-copy { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .letter-desk { grid-template-columns: minmax(0, 1.55fr) minmax(115px, .65fr); }
   .celebration-card { grid-template-columns: 1fr; }
   .celebration-heading { padding: 35px 30px 0; }
   .birthday-stage { min-height: 350px; }
@@ -290,6 +316,16 @@ footer a { color: var(--teal); }
   .reveal-section { padding-top: 60px; }
   .reveal-copy { padding: 24px 19px; }
   .reveal-copy blockquote { font-size: 23px; }
+  .letter-desk { grid-template-columns: minmax(0, 1.5fr) minmax(95px, .65fr); gap: 9px; padding: 15px 10px; }
+  .letter-paper { min-height: 290px; padding: 26px 13px 18px; border-width: 4px; }
+  .letter-address { font-size: 16px; }
+  .daily-quote { font-size: 19px !important; }
+  .letter-copy { font-size: 16px; line-height: 1.2; }
+  .letter-signature { font-size: 20px; }
+  .letter-photo-card { padding: 5px 5px 23px; }
+  .letter-photo-card figcaption { font-size: 11px; }
+  .letter-photo-card:has(img[hidden]) { min-height: 120px; }
+  .preview-banner { gap: 8px; padding: 9px 10px; font-size: 7px; }
   .checkin-panel { padding: 22px 18px; }
   .garage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team-card { min-height: 132px; }
