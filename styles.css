@@ -343,9 +343,7 @@ body.birthday-open { overflow: hidden; }
 .birthday-cake-large { width: min(100%, 440px); padding: 10px; }
 .birthday-cake-large .cake-art { width: 100%; max-height: 420px; margin: 0; color: #ede5d7; }
 .birthday-handwritten { margin: -4px 0 18px; color: #dfc5a5; font: 600 32px var(--script); }
-.birthday-album { max-width: 1040px; margin: 0 auto; }
-.birthday-album > .eyebrow { justify-content: center; margin-bottom: 20px; color: #d8b98f; }
-.birthday-album .photo-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.photo-album-section { padding-top: 85px; }
 .birthday-upload-warning { max-width: 360px; color: #b7a999; font-size: 9px; line-height: 1.6; text-align: center; }
 .media-admin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .admin-media-card { min-width: 0; padding: 15px; border: 1px solid rgba(145, 177, 172, .13); background: rgba(5, 10, 12, .5); }

@@ -743,6 +743,7 @@ window.addEventListener("pagehide", () => activeCameraCleanup?.());
 
 document.querySelectorAll(".year-label").forEach((label) => { label.textContent = String(nextBirthday().year); });
 if (previewMode) $("#preview-banner").hidden = false;
+renderBirthdayAlbum();
 if (currentBirthdayIsToday()) openBirthdayExperience();
 updateCountdown();
 renderDays();
